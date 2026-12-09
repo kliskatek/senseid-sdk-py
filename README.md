@@ -18,11 +18,26 @@ Python SDK for SenseID smart sensor tags. Parse sensor data from RAIN RFID, BLE,
 | Reader | Driver | Interface |
 |--------|--------|-----------|
 | Impinj R700 | `IMPINJ_IOT` | REST API (IoT Device Interface) |
-| Impinj Speedway R420/R220/R120 | `OCTANE` / `SPEEDWAY` | Octane SDK / LLRP |
-| NordicID Sampoo / Stix | `NURAPI` / `NURAPY` | NUR API |
+| Impinj Speedway R420/R220/R120, R700 in LLRP mode | `IMPINJ_LLRP` | LLRP |
+| Zebra FX9600 / FX7500 | `ZEBRA_LLRP` | LLRP |
+| ThingMagic Mercury6 (M6) | `THINGMAGIC_LLRP` | LLRP (own client, no sllurp) |
+| NordicID Sampoo / Stix | `NURAPY` | NUR API |
 | Phychips RED4S | `REDRCP` | RedRCP (serial) |
 | ACS ACR1552 | `ACR1552` | PC/SC (NFC) |
 | Kliskatek BLE Reader | `KLSBLELCR` | BLE |
+
+### ThingMagic Mercury6 (M6)
+
+Found by mDNS (it announces itself as `ThingMagic Mercury 6 (m6-xxxxxx)`). Tested on firmware 4.19.4.3, region
+EU3 (ETSI 302 208), with SENSEID and SENSEREAD (inventory plus Read of USER 0x100) tags.
+
+- The M6 does not detect every antenna, and with antenna detection on it transmits on no port at all: 0 tags and
+  no error. The driver turns detection off while connected and back on when it disconnects, so **enable only the
+  ports that have an antenna** (the default is port 1).
+- Defaults: RF mode 1 (Miller 4, 250 kHz), the reader's Tari and power, session S1 with target AB. With target A
+  a tag that stays energized is read once and then never again.
+- The settings the driver changes (antenna configuration, target, antenna detection) are put back on disconnect.
+- Example: `python -m examples.run_thingmagic <ip> [seconds] [ports]` from the repo root.
 
 ## Installation
 

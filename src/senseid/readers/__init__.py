@@ -29,6 +29,7 @@ class SupportedSenseidReader(Enum):
     KLSBLELCR = 'KLSBLELCR'
     NURAPY = 'NURAPY'
     REDRCP = 'REDRCP'
+    THINGMAGIC_LLRP = 'THINGMAGIC_LLRP'
     ZEBRA_LLRP = 'ZEBRA_LLRP'
 
 
@@ -135,3 +136,6 @@ def create_SenseidReader(reader_info: SenseidReaderConnectionInfo = None, notifi
     if reader_info.driver == SupportedSenseidReader.ZEBRA_LLRP:
         from .zebra_llrp import SenseidZebraLlrp
         return SenseidZebraLlrp()
+    if reader_info.driver == SupportedSenseidReader.THINGMAGIC_LLRP:
+        from .thingmagic_llrp import SenseidThingMagicLlrp
+        return SenseidThingMagicLlrp()

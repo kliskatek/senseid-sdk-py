@@ -105,7 +105,7 @@ class MulticastDnsServiceDiscoveryScanner:
                     logger.info('Impinj R700 reader disconnected: ' + ip_str)
                     self._remove_reader(ip_str)
 
-            # ThingMagic Mercury — LLRP
+            # ThingMagic Mercury (M6 announces 'ThingMagic Mercury 6 (m6-xxxxxx)') — LLRP, own driver
             elif 'ThingMagic Mercury' in name:
                 ip_str = self._extract_ip(zeroconf, service_type, name)
                 if ip_str is None:
@@ -113,7 +113,8 @@ class MulticastDnsServiceDiscoveryScanner:
                 if state_change is ServiceStateChange.Added and ip_str not in self.ips:
                     logger.info('New Mercury reader found: ' + ip_str)
                     self._add_reader(ip_str, [
-                        SenseidReaderConnectionInfo(driver=SupportedSenseidReader.IMPINJ_LLRP, connection_string=ip_str),
+                        SenseidReaderConnectionInfo(driver=SupportedSenseidReader.THINGMAGIC_LLRP,
+                                                    connection_string=ip_str),
                     ])
                 elif state_change is ServiceStateChange.Removed and ip_str in self.ips:
                     logger.info('Mercury reader disconnected: ' + ip_str)

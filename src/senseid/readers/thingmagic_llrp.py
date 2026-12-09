@@ -19,6 +19,7 @@ The reader-wide settings the driver changes (antenna configuration, target strat
 on connect and put back on disconnect.
 """
 import logging
+import queue
 import socket
 import struct
 import threading
@@ -168,11 +169,20 @@ def _status(body: bytes):
 
 
 class ThingMagicLlrp:
-    """Low-level LLRP client for a ThingMagic M6. Not thread-safe: call it from one thread."""
+    """Low-level LLRP client for a ThingMagic M6. Not thread-safe: call it from one thread.
+
+    Tags are handed to tag_callback from a thread of their own, never from the receive thread: a callback that
+    blocks (OSIRIS pushing a tag to its window while that window's thread waits for stop() to return) would otherwise
+    hold the reader's replies, and stop() would time out."""
+
+    _TAG_QUEUE_SIZE = 10000
 
     def __init__(self):
         self._sock: Optional[socket.socket] = None
         self._rx: Optional[threading.Thread] = None
+        self._tag_queue: queue.Queue = queue.Queue(maxsize=self._TAG_QUEUE_SIZE)
+        self._tag_thread: Optional[threading.Thread] = None
+        self._dropped_tags = 0
         self._send_lock = threading.Lock()
         self._msg_id = 1000
         self._pending: Dict[int, list] = {}
@@ -212,6 +222,9 @@ class ThingMagicLlrp:
         self._connected = True
         self._rx = threading.Thread(target=self._rx_loop, name='thingmagic-llrp-rx', daemon=True)
         self._rx.start()
+        self._tag_queue = queue.Queue(maxsize=self._TAG_QUEUE_SIZE)
+        self._tag_thread = threading.Thread(target=self._tag_loop, name='thingmagic-llrp-tags', daemon=True)
+        self._tag_thread.start()
         self._read_capabilities()
         self._read_antenna_configuration()
         # clean slate, keepalive every 5 s, carrier always on, then antenna detection off
@@ -435,25 +448,33 @@ class ThingMagicLlrp:
         vt, length, mid = struct.unpack('>HII', self._recv_exact(10))
         return vt & 0x3FF, mid, self._recv_exact(length - 10)
 
+    def _dispatch(self, mtype: int, mid: int, body: bytes):
+        if mtype == _RO_ACCESS_REPORT:
+            self._handle_report(body)
+        elif mtype == _KEEPALIVE:
+            self._send(_KEEPALIVE_ACK, b'', mid)
+        elif mtype == _READER_EVENT_NOTIFICATION:
+            logger.debug('reader event: %s', body.hex())
+        else:
+            with self._pending_lock:
+                slot = self._pending.get(mid)
+            if slot is not None:
+                slot[1], slot[2] = mtype, body
+                slot[0].set()
+            elif mtype == _ERROR_MESSAGE:
+                logger.warning('ERROR_MESSAGE from the reader: %s', _status(body))
+
     def _rx_loop(self):
         try:
             while True:
                 mtype, mid, body = self._recv_msg()
-                if mtype == _RO_ACCESS_REPORT:
-                    self._handle_report(body)
-                elif mtype == _KEEPALIVE:
-                    self._send(_KEEPALIVE_ACK, b'', mid)
-                elif mtype == _READER_EVENT_NOTIFICATION:
-                    logger.debug('reader event: %s', body.hex())
-                else:
-                    with self._pending_lock:
-                        slot = self._pending.get(mid)
-                    if slot is not None:
-                        slot[1], slot[2] = mtype, body
-                        slot[0].set()
-                    elif mtype == _ERROR_MESSAGE:
-                        logger.warning('ERROR_MESSAGE from the reader: %s', _status(body))
-        except (OSError, ConnectionError) as e:
+                try:
+                    self._dispatch(mtype, mid, body)
+                except Exception:  # noqa: BLE001
+                    logger.exception('error handling LLRP message %d (id %d): %s', mtype, mid, body.hex())
+        except Exception as e:  # noqa: BLE001
+            if not isinstance(e, (OSError, ConnectionError)) and not self._closing:
+                logger.exception('LLRP receive thread crashed')
             if not self._closing:
                 logger.error('LLRP connection lost: %s', e)
                 self._connected = False
@@ -467,6 +488,11 @@ class ThingMagicLlrp:
             with self._pending_lock:
                 for slot in self._pending.values():
                     slot[0].set()
+            if not self._closing:   # connection lost: let the tag thread deliver what is queued and end
+                try:
+                    self._tag_queue.put_nowait(None)
+                except queue.Full:
+                    pass
 
     def _handle_report(self, body: bytes):
         if not self.tag_callback:
@@ -495,7 +521,23 @@ class ThingMagicLlrp:
                         report.user_mem = v2[5:5 + 2 * nwords].hex().upper()
             report.epc = epc.hex().upper()
             try:
-                self.tag_callback(report)
+                self._tag_queue.put_nowait(report)
+            except queue.Full:
+                self._dropped_tags += 1
+                if self._dropped_tags % 1000 == 1:
+                    logger.warning('tag queue full (the tag callback is not keeping up): %d tags dropped',
+                                   self._dropped_tags)
+
+    def _tag_loop(self):
+        while True:
+            report = self._tag_queue.get()
+            if report is None:
+                return
+            callback = self.tag_callback
+            if callback is None:
+                continue
+            try:
+                callback(report)
             except Exception as e:  # noqa: BLE001
                 logger.error('tag callback error: %s', e)
 
@@ -520,6 +562,13 @@ class ThingMagicLlrp:
         if self._rx and self._rx is not threading.current_thread():
             self._rx.join(timeout=2)
         self._sock = None
+        # stop the tag thread without waiting for it: it may be inside a callback that is blocked until we return
+        while True:
+            try:
+                self._tag_queue.get_nowait()
+            except queue.Empty:
+                break
+        self._tag_queue.put_nowait(None)
 
 
 class SenseidThingMagicLlrp(SenseidReader):

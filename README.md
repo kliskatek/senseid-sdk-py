@@ -34,8 +34,14 @@ EU3 (ETSI 302 208), with SENSEID and SENSEREAD (inventory plus Read of USER 0x10
 - The M6 does not detect every antenna, and with antenna detection on it transmits on no port at all: 0 tags and
   no error. The driver turns detection off while connected and back on when it disconnects, so **enable only the
   ports that have an antenna** (the default is port 1).
-- Defaults: RF mode 1 (Miller 4, 250 kHz), the reader's Tari and power, session S1 with target AB. With target A
+- Defaults: RF mode 1 (Miller 4, 250 kHz), Tari 25 us, the reader's power, session S1 with target AB. With target A
   a tag that stays energized is read once and then never again.
+- **Tari 25 us is needed for SenseID.** The M6 reads SenseID tags with the alternating-TRext firmware
+  (EVAL-SID-RHAT fw 2) only with Tari 25 us. With 12.5 us it does not read them, and the tag stays hung (no answer at
+  any Tari) until it loses power. Tested 10-dic-2026 on firmware 4.19.4.3.
+- SenseRead tags are read with Tari 25 us and with 12.5 us (EVAL-SREAD-RHAT, 10-dic-2026): about 14 reads/s, every
+  Read ok, but only about 1 in 3 carries a valid datagram. The rest come back as zeros, and the parser gives them
+  without data.
 - The settings the driver changes (antenna configuration, target, antenna detection) are put back on disconnect.
 - Example: `python -m examples.run_thingmagic <ip> [seconds] [ports]` from the repo root.
 

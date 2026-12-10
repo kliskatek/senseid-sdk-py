@@ -571,11 +571,19 @@ class ThingMagicLlrp:
         self._tag_queue.put_nowait(None)
 
 
+# SenseID tags are read only with Tari 25 us; 12.5 us hangs them until they lose power (see the class docstring)
+SENSEID_TARI_NS = 25000
+
+
 class SenseidThingMagicLlrp(SenseidReader):
     """SenseID reader for ThingMagic fixed readers (Mercury6) over LLRP.
 
-    Defaults on connect: antenna 1, RF mode 1 (Miller 4, 250 kHz), the reader's Tari and power, session S1 with
-    target AB. SENSEREAD mode adds the embedded C1G2Read of the senseRead datagram (USER 0x100)."""
+    Defaults on connect: antenna 1, RF mode 1 (Miller 4, 250 kHz), Tari 25 us, the reader's power, session S1 with
+    target AB. SENSEREAD mode adds the embedded C1G2Read of the senseRead datagram (USER 0x100).
+
+    Tari 25 us is forced because the M6 reads SenseID tags (whose MSP430 builds the replies with its own fixed timing)
+    only with it, and Tari 12.5 us leaves them hung until they lose power (tested 10-dic-2026, EVAL-SID-RHAT fw 2).
+    SenseRead tags are read with either Tari."""
 
     def __init__(self):
         self.driver = ThingMagicLlrp()
@@ -594,6 +602,7 @@ class SenseidThingMagicLlrp(SenseidReader):
         self.driver.error_callback = self._driver_error
         self.driver.antennas = [1]
         self.driver.mode_id = 1
+        self.driver.tari_ns = SENSEID_TARI_NS
         self.driver.session = 1
         self.driver.target = ThingMagicTarget.AB
         self.get_details()

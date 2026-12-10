@@ -40,8 +40,9 @@ EU3 (ETSI 302 208), with SENSEID and SENSEREAD (inventory plus Read of USER 0x10
   (EVAL-SID-RHAT fw 2) only with Tari 25 us. With 12.5 us it does not read them, and the tag stays hung (no answer at
   any Tari) until it loses power. Tested 10-dic-2026 on firmware 4.19.4.3.
 - SenseRead tags are read with Tari 25 us and with 12.5 us (EVAL-SREAD-RHAT, 10-dic-2026): about 14 reads/s, every
-  Read ok, but only about 1 in 3 carries a valid datagram. The rest come back as zeros, and the parser gives them
-  without data.
+  Read ok, but only about 1 in 3 carries a valid datagram. The rest come back as zeros by design: the tag arms its
+  SPI only after a fresh sample and with enough energy, so it never sends old data. The parser gives those reads
+  without data; discard them.
 - The settings the driver changes (antenna configuration, target, antenna detection) are put back on disconnect.
 - Example: `python -m examples.run_thingmagic <ip> [seconds] [ports]` from the repo root.
 

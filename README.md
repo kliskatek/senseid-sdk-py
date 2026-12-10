@@ -26,6 +26,11 @@ Python SDK for SenseID smart sensor tags. Parse sensor data from RAIN RFID, BLE,
 | ACS ACR1552 | `ACR1552` | PC/SC (NFC) |
 | Kliskatek BLE Reader | `KLSBLELCR` | BLE |
 
+In SENSEREAD mode every RAIN driver adds one embedded Read of 6 words from USER 0x100: enough for the SenseRead
+datagrams (2 words AT/CTN, 3 RHAT, 4 ACC/MGF) and for the Farsens tags (6), and each parser takes only its own bytes.
+Reading past a tag's datagram does no harm on the R700 or the M6 (EVAL-SREAD-RHAT read with 3, 4 and 6 words, no
+failed reads, same data rate; 10-dic-2026).
+
 ### ThingMagic Mercury6 (M6)
 
 Found by mDNS (it announces itself as `ThingMagic Mercury 6 (m6-xxxxxx)`). Tested on firmware 4.19.4.3, region

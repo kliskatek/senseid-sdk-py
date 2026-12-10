@@ -219,11 +219,14 @@ class SenseidImpinjIot(SenseidReader):
         super().set_mode(mode)
         self._mode = mode
         if mode == SenseidReaderMode.SENSEREAD:
-            # word_count comes from the senseRead yaml. Sized for the largest
-            # datagram in the family (currently 8 bytes for 3-axis sensors);
-            # smaller datagrams (RHAT, AT, CTN) read the same window and the
-            # parser ignores the trailing bytes.
-            word_count = SENSEID_SENSEREAD_DEF.word_count
+            # One embedded read serves the senseRead tags and the Farsens family,
+            # so it uses the widest word_count of the two yamls (6), as the other
+            # drivers do; each parser takes only its own bytes. Reading past a
+            # tag's datagram is fine on the R700: an EVAL-SREAD-RHAT (3-word
+            # datagram) read with 3, 4 and 6 words gave no failed reads and the
+            # same valid datagrams per second (firmware 10.3.0, 10-dic-2026).
+            word_count = max(SENSEID_SENSEREAD_DEF.word_count,
+                             SENSEID_FARSENS_DEF.word_count)
             reads = [{
                 'memoryBank': SENSEID_SENSEREAD_DEF.memory_bank.value,
                 'wordOffset': SENSEID_SENSEREAD_DEF.word_offset,

@@ -67,7 +67,7 @@ def windows_usb_serial_number(port: str, vid: int, pid: int) -> Optional[str]:
 
 class SerialPortScanner(DiscoverySource):
     NAME = 'serial'
-    INSTALL_HINT = 'pip install pyserial'
+    INSTALL_HINT = 'pip install "senseid[discovery]" (pyserial)'
 
     def __init__(self, notification_callback=None, removal_callback=None, autostart: bool = False,
                  rules: Iterable[SerialRule] = SERIAL_RULES):

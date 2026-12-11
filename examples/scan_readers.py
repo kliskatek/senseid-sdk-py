@@ -1,26 +1,23 @@
+"""Show the readers the scanner finds and loses (plug and unplug a USB reader, power a network reader on and off).
+
+    pip install "senseid[discovery,nfc]"
+    python examples/scan_readers.py
+
+Sources whose dependency is not installed are left off, and the log says what to install.
+"""
 import logging
-import time
 
-from src.senseid.readers import SenseidReaderConnectionInfo, SupportedSenseidReader
-from src.senseid.readers.scanner import SenseidReaderScanner
+from senseid.readers.scanner import ScannerEvent, SenseidReaderScanner
 
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s: %(message)s')
 
 
-def scanner_notification_callback(new_reader: SenseidReaderConnectionInfo):
-    logging.info(new_reader)
+def changed(event: ScannerEvent, info):
+    # Called from the scanner's own thread, one event at a time.
+    sign = '+' if event is ScannerEvent.ADDED else '-'
+    print(f'{sign} {info.driver.value:16s} {info.connection_string}')
 
 
-# Scan readers with notifications
-scanner = SenseidReaderScanner(notification_callback=scanner_notification_callback, autostart=True)
-
-time.sleep(1)
-
-# Get all readers found by the scanner
-reader_list = scanner.get_readers()
-logging.info(reader_list)
-
-# Or wait until desired reader is found
-nur_reader = scanner.wait_for_reader_of_type(reader_type=SupportedSenseidReader.NURAPI, timeout_s=1)
-logging.info(nur_reader)
-scanner.stop()
+with SenseidReaderScanner(event_callback=changed) as scanner:
+    input('Looking for readers. Press Enter to stop.\n')
+    print('Readers now:', [(r.driver.value, r.connection_string) for r in scanner.get_readers()])

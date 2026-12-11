@@ -2,10 +2,11 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Impinj IoT",
+      "name": "Inventory with an Impinj R700 (IoT)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/examples/run_impinj_iot.py",
+      "program": "${workspaceFolder}/examples/inventory.py",
+      "args": ["IMPINJ_IOT"],
       "cwd": "${workspaceFolder}",
       "env": {"PYTHONPATH": "${workspaceFolder}/src"},
       "console": "integratedTerminal"

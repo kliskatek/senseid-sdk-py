@@ -3,162 +3,137 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/senseid.svg)](https://pypi.org/project/senseid)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/senseid.svg)](https://pypi.org/project/senseid)
 
-Python SDK for SenseID smart sensor tags. Parse sensor data from RAIN RFID, BLE, and NFC tags, and control supported reader devices through a unified interface.
+Python SDK for the Kliskatek SenseID battery-free sensor tags (temperature, humidity, acceleration, magnetic field...).
+It decodes what the tags send over RAIN RFID (UHF), BLE and NFC, and drives the supported readers through one API.
 
-## Features
-
-- **Multi-technology parsing**: Decode SenseID sensor data from RAIN (UHF RFID), BLE beacons, and NFC tags
-- **Unified reader interface**: Control different RFID/NFC readers through a single API
-- **Auto-discovery**: Scan for supported readers via serial port, mDNS, and PC/SC
-- **YAML-driven definitions**: Tag types and sensor calibration defined in YAML files
-- **Sensor data extraction**: Temperature, humidity, and other magnitudes with automatic calibration
-
-## Supported Readers
-
-| Reader | Driver | Interface |
-|--------|--------|-----------|
-| Impinj R700 | `IMPINJ_IOT` | REST API (IoT Device Interface) |
-| Impinj Speedway R420/R220/R120, R700 in LLRP mode | `IMPINJ_LLRP` | LLRP |
-| Zebra FX9600 / FX7500 | `ZEBRA_LLRP` | LLRP |
-| ThingMagic Mercury6 (M6) | `THINGMAGIC_LLRP` | LLRP (own client, no sllurp) |
-| NordicID Sampoo / Stix | `NURAPY` | NUR API |
-| Phychips RED4S | `REDRCP` | RedRCP (serial) |
-| ACS ACR1552 | `ACR1552` | PC/SC (NFC) |
-| Kliskatek BLE Reader | `KLSBLELCR` | BLE |
-
-In SENSEREAD mode every RAIN driver adds one embedded Read of 6 words from USER 0x100: enough for the SenseRead
-datagrams (2 words AT/CTN, 3 RHAT, 4 ACC/MGF) and for the Farsens tags (6), and each parser takes only its own bytes.
-Reading past a tag's datagram does no harm on the R700 or the M6 (EVAL-SREAD-RHAT read with 3, 4 and 6 words, no
-failed reads, same data rate; 10-dic-2026).
-
-### ThingMagic Mercury6 (M6)
-
-Found by mDNS (it announces itself as `ThingMagic Mercury 6 (m6-xxxxxx)`). Tested on firmware 4.19.4.3, region
-EU3 (ETSI 302 208), with SENSEID and SENSEREAD (inventory plus Read of USER 0x100) tags.
-
-- The M6 does not detect every antenna, and with antenna detection on it transmits on no port at all: 0 tags and
-  no error. The driver turns detection off while connected and back on when it disconnects, so **enable only the
-  ports that have an antenna** (the default is port 1).
-- Defaults: RF mode 1 (Miller 4, 250 kHz), Tari 25 us, the reader's power, session S1 with target AB. With target A
-  a tag that stays energized is read once and then never again.
-- **Tari 25 us is needed for SenseID.** The M6 reads SenseID tags with the alternating-TRext firmware
-  (EVAL-SID-RHAT fw 2) only with Tari 25 us. With 12.5 us it does not read them, and the tag stays hung (no answer at
-  any Tari) until it loses power. Tested 10-dic-2026 on firmware 4.19.4.3.
-- SenseRead tags are read with Tari 25 us and with 12.5 us (EVAL-SREAD-RHAT, 10-dic-2026): about 14 reads/s, every
-  Read ok, but only about 1 in 3 carries a valid datagram. The rest come back as zeros by design: the tag arms its
-  SPI only after a fresh sample and with enough energy, so it never sends old data. The parser gives those reads
-  without data; discard them.
-- The settings the driver changes (antenna configuration, target, antenna detection) are put back on disconnect.
-- Example: `python -m examples.run_thingmagic <ip> [seconds] [ports]` from the repo root.
+- **Parsers**: SenseID (data in the EPC), SenseRead and Farsens (data in USER memory), SenseBLE beacons and SenseNFC.
+  They never raise on odd input: you get the tag, with `data=None` and the reason in `tag.status`.
+- **Readers**: Impinj R700 and Speedway, Zebra FX9600/FX7500, ThingMagic M6, Nordic ID NUR, Phychips RED4S,
+  Kliskatek KL-SBLE-LCR (BLE) and ACS ACR1552 (NFC), all with the same methods and callbacks.
+- **Scanner**: finds readers on USB, PC/SC and the network, and reports when they appear and disappear.
 
 ## Installation
 
+Python 3.10 or later. `pip install senseid` installs only the parsers. Each reader is an extra:
+
 ```console
-pip install senseid
+pip install senseid                    # parsers only
+pip install "senseid[zebra]"           # one reader
+pip install "senseid[nur,discovery]"   # a reader and the scanner
+pip install "senseid[all]"             # everything
 ```
 
-## Quick Start
+| Extra | Brings |
+|---|---|
+| `zebra` | Zebra FX9600 / FX7500 (`zebra-llrp`) |
+| `impinj` | Impinj R700 in IoT mode and Speedway / R700 in LLRP mode (`impinj-iot`, `impinj-llrp`) |
+| `thingmagic` | ThingMagic M6 (nothing more: the driver is part of the SDK) |
+| `nur` | Nordic ID NUR readers: Sampo, Stix (`nurapy`) |
+| `redrcp` | Phychips RED4S (`redrcp`) |
+| `sble` | Kliskatek KL-SBLE-LCR, the SenseBLE reader (`driver-sble-py-klsblelcf`) |
+| `nfc` | ACS ACR1552 and the PC/SC part of the scanner (`driver-snfc-py-acr1552`, `pyscard`) |
+| `discovery` | The scanner's network (mDNS) and USB serial sources (`zeroconf`, `pyserial`) |
+| `all` | All of the above |
 
-### Parse a RAIN RFID tag
+Using a reader whose extra is missing raises an `ImportError` that names the extra to install.
+
+## Decode a tag
 
 ```python
-from senseid.parsers.rain import SenseidRainTag
+from senseid.parsers import parse_rain, parse_ble, parse_nfc
 
-tag = SenseidRainTag('000000F1D301010000012301')
-print(tag.name)          # Tag model name
-print(tag.sn)            # Serial number
+tag = parse_rain('000000F1D3050100A1B29411D204')            # SenseID: the reading is in the EPC
+print(tag.name, tag.sn, tag.status)                          # EVAL-SID-RHAT 41394 ok
 for d in tag.data:
-    print(f"{d.magnitude}: {d.value} {d.unit_short}")
+    print(d.magnitude, d.value, d.unit_short)                # Humidity 45.0 %  /  Temperature 12.34 C
+
+tag = parse_rain('000000F1D305FF0000000001', user_mem='019411D204000000')    # SenseRead: EPC + USER memory
+tag = parse_ble('F44C9252C6FD03094B4C09FFFFFF050275307530')                   # MAC + advertising data
+tag = parse_nfc(ndef, uid='04AABBCCDD')         # ndef: the NDEF message read from a SenseNFC tag (bytes or hex)
 ```
 
-### Scan for readers and run inventory
+`tag.status` says why a tag has no data: `not_senseid`, `unknown_type`, `unsupported_version`, `no_data` (a
+SenseRead tag read without its USER memory), `stale` (no fresh sample yet), `bad_payload`, `out_of_range`,
+`no_probe` / `probe_short` (CTN thermistor), `invalid`. See [Parsers](https://github.com/kliskatek/senseid-sdk-py/blob/main/documentation/parsers.md).
+
+## Read tags with a reader
 
 ```python
-from senseid.parsers import SenseidTag
+import time
 from senseid.readers import SupportedSenseidReader, create_SenseidReader
 from senseid.readers.scanner import SenseidReaderScanner
 
-scanner = SenseidReaderScanner(autostart=True)
-connection_info = scanner.wait_for_reader_of_type(SupportedSenseidReader.IMPINJ_IOT, timeout_s=10)
-scanner.stop()
+with SenseidReaderScanner() as scanner:                      # needs senseid[discovery]
+    info = scanner.wait_for_reader_of_type(SupportedSenseidReader.ZEBRA_LLRP, timeout_s=10)
+if info is None:
+    raise SystemExit('no reader found')
 
-if connection_info is None:
-    print('No reader found')
-    exit()
-
-reader = create_SenseidReader(connection_info)
-reader.connect(connection_info.connection_string)
-
-def on_tag(tag: SenseidTag):
-    print(f"{tag.name} | SN: {tag.sn} | {tag.data}")
-
-reader.start_inventory_async(notification_callback=on_tag)
-input("Press Enter to stop...")
-reader.stop_inventory_async()
-reader.disconnect()
+with create_SenseidReader(info) as reader:                   # disconnects at the end
+    if not reader.connect(info.connection_string):
+        raise SystemExit(reader.last_error)
+    reader.set_tx_power(27)                                  # dBm, clamped to the reader's range
+    reader.set_antenna_config([True, False, False, False])   # port 1 only
+    reader.start_inventory_async(
+        lambda tag: print(tag.id, tag.name, tag.data),
+        error_callback=lambda error: print('reader error:', error))
+    time.sleep(10)
+    reader.stop_inventory_async()                            # no tag arrives after this returns
 ```
 
-## API Reference
+The callbacks are called from a thread of the SDK, one at a time, never from the thread that talks to the reader: a
+slow callback does not hold the reader up. `connect()` returns `False` with the reason in `reader.last_error`, and a
+lost connection goes to the `error_callback` as `CONNECTION_LOST`; `reader.resume_from_error()` reconnects and
+starts again. Details in [Readers](https://github.com/kliskatek/senseid-sdk-py/blob/main/documentation/readers.md).
 
-### Parsers
+## Supported readers
 
-#### `SenseidRainTag(epc: str | bytearray)`
+| Reader | Driver | Extra | Connection string | Modes | Found by the scanner |
+|---|---|---|---|---|---|
+| Impinj R700 (IoT mode) | `IMPINJ_IOT` | `impinj` | IP | SENSEID, SENSEREAD | mDNS |
+| Impinj Speedway R120/R220/R420, R700 in LLRP mode | `IMPINJ_LLRP` | `impinj` | IP | SENSEID, SENSEREAD | mDNS |
+| Zebra FX9600 / FX7500 | `ZEBRA_LLRP` | `zebra` | IP | SENSEID, SENSEREAD | WS-Discovery |
+| ThingMagic Mercury6 (M6) | `THINGMAGIC_LLRP` | `thingmagic` | IP | SENSEID, SENSEREAD | mDNS |
+| Nordic ID Sampo / Stix | `NURAPY` | `nur` | serial port | SENSEID, SENSEREAD | USB |
+| Phychips RED4S | `REDRCP` | `redrcp` | serial port | SENSEID, SENSEREAD | no: give its port |
+| Kliskatek KL-SBLE-LCR (BLE) | `KLSBLELCR` | `sble` | serial port | - | USB |
+| ACS ACR1552 (NFC) | `ACR1552` | `nfc` | PC/SC reader name | NDEF, BULK | PC/SC |
 
-Parses a RAIN RFID EPC into a `SenseidTag` with decoded sensor data. Accepts hex string or bytearray.
+**Modes** (`reader.set_mode(...)`): `SENSEID` only inventories, enough for the SenseID tags. `SENSEREAD` also reads
+6 words of USER memory with each inventory, for the SenseRead and Farsens tags (SenseID tags keep working). Some
+readers have their own notes (antennas, Tari, power): see [Readers](https://github.com/kliskatek/senseid-sdk-py/blob/main/documentation/readers.md).
 
-#### `SenseidBleTag(beacon: str | bytearray)`
+## Find readers
 
-Parses a BLE advertisement payload into a `SenseidTag`.
+```python
+from senseid.readers.scanner import ScannerEvent, SenseidReaderScanner
 
-#### `parse_nfc_ndef(ndef_data: bytearray, uid: str) -> (SenseidTag, type_id)`
+def changed(event, info):                                    # from the scanner's own thread
+    print(event.value, info.driver.value, info.connection_string)
 
-Parses NFC NDEF data into a `SenseidTag`.
+with SenseidReaderScanner(event_callback=changed) as scanner:
+    input('Press Enter to stop\n')
+    print(scanner.get_readers())
+```
 
-### `SenseidTag`
+See [Scanner](https://github.com/kliskatek/senseid-sdk-py/blob/main/documentation/scanner.md) for each source and
+how to add a USB reader.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `technology` | `SenseidTechnologies` | `RAIN`, `BLE`, or `NFC` |
-| `id` | `str` | Tag identifier (EPC hex, BLE MAC, NFC UID) |
-| `name` | `str` | Tag model name |
-| `description` | `str` | Tag description |
-| `sn` | `int` | Serial number |
-| `fw_version` | `int` | Firmware version |
-| `data` | `list[SenseidData]` | Parsed sensor measurements |
-| `timestamp` | `datetime` | Read timestamp |
+## Examples
 
-### `SenseidData`
+In [`examples/`](https://github.com/kliskatek/senseid-sdk-py/tree/main/examples):
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `magnitude` | `str` | Measurement name (e.g. "Temperature") |
-| `magnitude_short` | `str` | Short name (e.g. "Temp") |
-| `unit_long` | `str` | Unit name (e.g. "Celsius") |
-| `unit_short` | `str` | Unit symbol (e.g. "C") |
-| `value` | `float` | Calibrated value |
+- `parse_tags.py`: decode each family without a reader.
+- `inventory.py`: inventory with any reader, e.g. `python examples/inventory.py NURAPY COM6 --mode SENSEREAD`.
+- `scan_readers.py`: show the readers that appear and disappear.
+- `discover_mdns.py`: list every mDNS service on the network.
 
-### Readers
+## Upgrading from 1.x
 
-#### `SenseidReaderScanner`
-
-| Method | Description |
-|--------|-------------|
-| `start()` | Start scanning for readers (serial, mDNS, PC/SC) |
-| `stop()` | Stop scanning |
-| `get_readers()` | Get list of discovered readers |
-| `wait_for_reader_of_type(type, timeout_s)` | Block until a reader of the given type is found |
-
-#### `SenseidReader`
-
-| Method | Description |
-|--------|-------------|
-| `connect(connection_string)` | Connect to reader |
-| `disconnect()` | Disconnect |
-| `get_details()` | Get model, region, firmware, antenna count, power limits |
-| `get_tx_power()` / `set_tx_power(dbm)` | Get/set TX power in dBm |
-| `get_antenna_config()` / `set_antenna_config(list[bool])` | Get/set active antennas |
-| `start_inventory_async(callback)` | Start inventory with tag notification callback |
-| `stop_inventory_async()` | Stop inventory |
+- `pip install senseid` no longer installs the readers: use `senseid[all]`, or the extras you need.
+- Python 3.10 or later.
+- The 1.x classes and calls still work (`SenseidRainTag`, `SenseidBleTag`, `create_SenseidReader`,
+  `SenseidReaderScanner(notification_callback=...)`...). The changes in behaviour are in the
+  [CHANGELOG](https://github.com/kliskatek/senseid-sdk-py/blob/main/CHANGELOG.md).
 
 ## License
 

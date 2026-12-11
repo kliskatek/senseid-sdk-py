@@ -1,4 +1,10 @@
-"""Discover all mDNS services on the local network. Useful to find the service name of Impinj R700 readers."""
+"""List every mDNS service on the local network, to see how a network reader announces itself.
+
+    pip install zeroconf
+    python examples/discover_mdns.py
+
+The scanner recognises `SpeedwayR...` and `impinj-...` (Impinj) and `ThingMagic Mercury...` (M6) on `_http._tcp`.
+"""
 from zeroconf import IPVersion, Zeroconf, ServiceBrowser, ServiceStateChange
 
 def on_service_state_change(zeroconf: Zeroconf, service_type: str, name: str, state_change: ServiceStateChange):

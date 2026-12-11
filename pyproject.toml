@@ -23,24 +23,37 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: Implementation :: CPython",
 ]
+# `pip install senseid` brings only the parsers (RAIN, BLE, NFC). Each reader is an extra, and `all` is every one:
+# pip install "senseid[all]". A driver whose extra is missing says which one to install.
 dependencies = [
   'pyyaml',
   'dataclasses_json',
-  'redrcp>=1.2.0',
-  'nurapy>=1.1.1',
-  'impinj-llrp>=0.0.3',
-  'zebra-llrp>=0.7.0',
-  'impinj-iot>=0.4.0',
-  'driver-sble-py-klsblelcf',
-  'zeroconf',
-  'pyserial',
-  'pyscard',
-  'driver-snfc-py-acr1552'
 ]
 
 [project.optional-dependencies]
+zebra = ['zebra-llrp>=0.7.0']
+impinj = ['impinj-llrp>=0.0.3', 'impinj-iot>=0.4.0']
+thingmagic = []                                   # the M6 driver is in the SDK and needs nothing more
+nur = ['nurapy>=1.1.1', 'pyserial']
+redrcp = ['redrcp>=1.2.0', 'pyserial']
+sble = ['driver-sble-py-klsblelcf>=1.2.1', 'pyserial']
+nfc = ['driver-snfc-py-acr1552>=0.1.0', 'pyscard']
+discovery = ['zeroconf', 'pyserial']              # the scanner: mDNS (network readers) and USB serial
+# Written out instead of 'senseid[zebra,...]': some tools do not resolve a package that names itself.
+all = [
+  'zebra-llrp>=0.7.0',
+  'impinj-llrp>=0.0.3',
+  'impinj-iot>=0.4.0',
+  'nurapy>=1.1.1',
+  'redrcp>=1.2.0',
+  'driver-sble-py-klsblelcf>=1.2.1',
+  'driver-snfc-py-acr1552>=0.1.0',
+  'pyscard',
+  'pyserial',
+  'zeroconf',
+]
 dev = [
-    'pytest'
+  'pytest',
 ]
 
 [project.urls]
@@ -58,30 +71,4 @@ exclude = [
   "/.vscode",
   "/.idea",
   "/dist",
-]
-
-[tool.hatch.envs.types]
-extra-dependencies = [
-  "mypy>=1.0.0",
-]
-[tool.hatch.envs.types.scripts]
-check = "mypy --install-types --non-interactive {args:src/senseid tests}"
-
-[tool.coverage.run]
-source_pkgs = ["senseid", "tests"]
-branch = true
-parallel = true
-omit = [
-  "src/senseid/__about__.py",
-]
-
-[tool.coverage.paths]
-senseid = ["src/senseid", "*/senseid/src/senseid"]
-tests = ["tests", "*/senseid/tests"]
-
-[tool.coverage.report]
-exclude_lines = [
-  "no cov",
-  "if __name__ == .__main__.:",
-  "if TYPE_CHECKING:",
 ]

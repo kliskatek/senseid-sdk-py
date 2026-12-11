@@ -59,6 +59,6 @@ if top_package == 'src':
     senseid_package = files('src.senseid')
 else:
     senseid_package = files('senseid')
-_senseid_yaml = senseid_package.joinpath('definitions').joinpath('senseid_rain.yaml').read_text()
+_senseid_yaml = senseid_package.joinpath('definitions').joinpath('senseid_rain.yaml').read_text(encoding='utf-8')
 _senseid_dict = yaml.safe_load(_senseid_yaml)
 SENSEID_RAIN_DEF: SenseidRainDef = SenseidRainDef.from_dict(_senseid_dict)

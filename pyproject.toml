@@ -7,7 +7,7 @@ name = "senseid"
 dynamic = ["version"]
 description = 'Python SDK for SenseID smart sensor tags — parse RAIN RFID, BLE and NFC sensor data, and control supported readers'
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = "MIT"
 keywords = ["senseid", "rfid", "rain", "uhf", "ble", "nfc", "sensor", "iot", "impinj", "r700"]
 authors = [
@@ -17,13 +17,11 @@ authors = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.8",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: Implementation :: CPython",
-  "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = [
   'pyyaml',
@@ -35,6 +33,8 @@ dependencies = [
   'impinj-iot>=0.4.0',
   'driver-sble-py-klsblelcf',
   'zeroconf',
+  'pyserial',
+  'pyscard',
   'usb-monitor',
   'driver-snfc-py-acr1552'
 ]
@@ -45,12 +45,21 @@ dev = [
 ]
 
 [project.urls]
-Documentation = "https://github.com/kliskatek/senseid#readme"
-Issues = "https://github.com/kliskatek/senseid/issues"
-Source = "https://github.com/kliskatek/senseid"
+Documentation = "https://github.com/kliskatek/senseid-sdk-py#readme"
+Issues = "https://github.com/kliskatek/senseid-sdk-py/issues"
+Source = "https://github.com/kliskatek/senseid-sdk-py"
 
 [tool.hatch.version]
 path = "src/senseid/__about__.py"
+
+# The definitions are a git submodule: keep its .git link (and editor folders) out of the packages.
+[tool.hatch.build]
+exclude = [
+  "**/.git",
+  "/.vscode",
+  "/.idea",
+  "/dist",
+]
 
 [tool.hatch.envs.types]
 extra-dependencies = [

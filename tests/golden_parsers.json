@@ -1,0 +1,3170 @@
+{
+ "ble-EVAL-SBLE-ACC-fw2-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw2-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    0.075317383
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    0.075317383
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    0.075317383
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw2-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    -0.061035156
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    -0.061035156
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    -0.061035156
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw2-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    1.999938965
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    1.999938965
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    1.999938965
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-old-fw": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "Unsupported SenseID fw version",
+  "fw_version": 1,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-AT-fw2-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-AT-1V1.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-AT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-at-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-AT-fw2-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    25.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-AT-1V1.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-AT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-at-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-AT-fw2-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -10.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-AT-1V1.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-AT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-at-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-AT-old-fw": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-AT-1V1.pdf",
+  "description": "Unsupported SenseID fw version",
+  "fw_version": 1,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-AT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-at-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-CTN-fw2-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    52.795859523
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Contact Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-CTN",
+  "sn": 0,
+  "store_url": null,
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-CTN-fw2-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    24.989009116
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Contact Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-CTN",
+  "sn": 0,
+  "store_url": null,
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-CTN-fw2-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    3.921987698
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Contact Temperature Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-CTN",
+  "sn": 0,
+  "store_url": null,
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-CTN-old-fw": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Unsupported SenseID fw version",
+  "fw_version": 1,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-CTN",
+  "sn": 0,
+  "store_url": null,
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-MGF-fw2-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-MGF-1V1.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-MGF",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-mgf-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-MGF-fw2-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    1.851
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    1.851
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    1.851
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-MGF-1V1.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-MGF",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-mgf-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-MGF-fw2-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    -1.5
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    -1.5
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    -1.5
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-MGF-1V1.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-MGF",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-mgf-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-MGF-fw2-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    49.1505
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    49.1505
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    49.1505
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-MGF-1V1.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-MGF",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-mgf-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-MGF-old-fw": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-MGF-1V1.pdf",
+  "description": "Unsupported SenseID fw version",
+  "fw_version": 1,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-MGF",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-mgf-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-RHAT-fw2-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -45.0
+   ],
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-RHAT-1V1.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-RHAT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-rhat-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-RHAT-fw2-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    35.109864958
+   ],
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    45.77706569
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-RHAT-1V1.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-RHAT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-rhat-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-RHAT-fw2-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    130.0
+   ],
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    100.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-RHAT-1V1.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-RHAT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-rhat-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-RHAT-old-fw": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-RHAT-1V1.pdf",
+  "description": "Unsupported SenseID fw version",
+  "fw_version": 1,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-RHAT",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-rhat-dkw/",
+  "technology": "BLE"
+ },
+ "ble-not-senseid": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Standard BLE beacon",
+  "fw_version": null,
+  "id": "F44C9252C6FD0201060AFF4C0010050B1C2D3E4F",
+  "name": "BLE beacon",
+  "sn": null,
+  "store_url": null,
+  "technology": "BLE"
+ },
+ "farsens-Cmeter-RM-0": {
+  "data": [
+   [
+    "Capacitance",
+    "C",
+    "Farads",
+    "F",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Capacitance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000E000B000000BE",
+  "name": "Cmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cmeter-RM-1": {
+  "data": [
+   [
+    "Capacitance",
+    "C",
+    "Farads",
+    "F",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Capacitance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000E000B000000BE",
+  "name": "Cmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cmeter-RM-2": {
+  "data": [
+   [
+    "Capacitance",
+    "C",
+    "Farads",
+    "F",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Capacitance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000E000B000000BE",
+  "name": "Cmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cmeter-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Capacitance meter (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000000E000B000000BE",
+  "name": "Cmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cyclon-RM-0": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000010000B000000BE",
+  "name": "Cyclon-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cyclon-RM-1": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    23.5
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000010000B000000BE",
+  "name": "Cyclon-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cyclon-RM-2": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    -12.25
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000010000B000000BE",
+  "name": "Cyclon-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Cyclon-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000010000B000000BE",
+  "name": "Cyclon-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Electra-Ct-RM-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    86.997772436
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001E000B000000BE",
+  "name": "Electra-Ct-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Electra-Ct-RM-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    65.099997908
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001E000B000000BE",
+  "name": "Electra-Ct-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Electra-Ct-RM-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    54.491379438
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001E000B000000BE",
+  "name": "Electra-Ct-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Electra-Ct-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000001E000B000000BE",
+  "name": "Electra-Ct-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-RM-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Temperature sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000007000B000000BE",
+  "name": "Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-RM-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Temperature sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000007000B000000BE",
+  "name": "Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-RM-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Temperature sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000007000B000000BE",
+  "name": "Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Temperature sensor (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000007000B000000BE",
+  "name": "Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-Vortex-RM-0": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000006000B000000BE",
+  "name": "Fenix-Vortex-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-Vortex-RM-1": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    23.5
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000006000B000000BE",
+  "name": "Fenix-Vortex-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-Vortex-RM-2": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Pascals",
+    "Pa",
+    -12.25
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000006000B000000BE",
+  "name": "Fenix-Vortex-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Fenix-Vortex-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Pressure + Temperature (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000006000B000000BE",
+  "name": "Fenix-Vortex-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Hygro-Fenix-RM-0": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Humidity + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000008000B000000BE",
+  "name": "Hygro-Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Hygro-Fenix-RM-1": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    23.5
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Humidity + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000008000B000000BE",
+  "name": "Hygro-Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Hygro-Fenix-RM-2": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    -12.25
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Humidity + Temperature (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000008000B000000BE",
+  "name": "Hygro-Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Hygro-Fenix-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Humidity + Temperature (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000008000B000000BE",
+  "name": "Hygro-Fenix-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Kineo-RM-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-g",
+    "mg",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-g",
+    "mg",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-g",
+    "mg",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Accelerometer (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000002000B000000BE",
+  "name": "Kineo-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Kineo-RM-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-g",
+    "mg",
+    1234.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-g",
+    "mg",
+    1234.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-g",
+    "mg",
+    1234.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Accelerometer (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000002000B000000BE",
+  "name": "Kineo-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Kineo-RM-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-g",
+    "mg",
+    -1000.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-g",
+    "mg",
+    -1000.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-g",
+    "mg",
+    -1000.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Accelerometer (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000002000B000000BE",
+  "name": "Kineo-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Kineo-RM-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-g",
+    "mg",
+    32767.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-g",
+    "mg",
+    32767.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-g",
+    "mg",
+    32767.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Accelerometer (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000002000B000000BE",
+  "name": "Kineo-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Kineo-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "3-Axis Accelerometer (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000002000B000000BE",
+  "name": "Kineo-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Magneto-RM-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-Gauss",
+    "mG",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-Gauss",
+    "mG",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-Gauss",
+    "mG",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Magnetic Field (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000D000B000000BE",
+  "name": "Magneto-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Magneto-RM-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-Gauss",
+    "mG",
+    1234.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-Gauss",
+    "mG",
+    1234.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-Gauss",
+    "mG",
+    1234.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Magnetic Field (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000D000B000000BE",
+  "name": "Magneto-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Magneto-RM-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-Gauss",
+    "mG",
+    -1000.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-Gauss",
+    "mG",
+    -1000.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-Gauss",
+    "mG",
+    -1000.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Magnetic Field (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000D000B000000BE",
+  "name": "Magneto-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Magneto-RM-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "milli-Gauss",
+    "mG",
+    32767.0
+   ],
+   [
+    "Y",
+    "Y",
+    "milli-Gauss",
+    "mG",
+    32767.0
+   ],
+   [
+    "Z",
+    "Z",
+    "milli-Gauss",
+    "mG",
+    32767.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "3-Axis Magnetic Field (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000D000B000000BE",
+  "name": "Magneto-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Magneto-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "3-Axis Magnetic Field (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000000D000B000000BE",
+  "name": "Magneto-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Medusa-RM-0": {
+  "data": [
+   [
+    "ADC",
+    "ADC",
+    "count",
+    "",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Factory default ADC (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000B000B000000BE",
+  "name": "Medusa-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Medusa-RM-1": {
+  "data": [
+   [
+    "ADC",
+    "ADC",
+    "count",
+    "",
+    4500.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Factory default ADC (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000B000B000000BE",
+  "name": "Medusa-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Medusa-RM-2": {
+  "data": [
+   [
+    "ADC",
+    "ADC",
+    "count",
+    "",
+    65535.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Factory default ADC (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000B000B000000BE",
+  "name": "Medusa-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Medusa-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Factory default ADC (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000000B000B000000BE",
+  "name": "Medusa-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rmeter-RM-0": {
+  "data": [
+   [
+    "Resistance",
+    "R",
+    "Ohms",
+    "Ω",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Resistance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000003000B000000BE",
+  "name": "Rmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rmeter-RM-1": {
+  "data": [
+   [
+    "Resistance",
+    "R",
+    "Ohms",
+    "Ω",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Resistance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000003000B000000BE",
+  "name": "Rmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rmeter-RM-2": {
+  "data": [
+   [
+    "Resistance",
+    "R",
+    "Ohms",
+    "Ω",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Resistance meter (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000003000B000000BE",
+  "name": "Rmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rmeter-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Resistance meter (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000003000B000000BE",
+  "name": "Rmeter-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wc-RM-0": {
+  "data": [
+   [
+    "Current",
+    "I",
+    "Amperes",
+    "A",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Current sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001C000B000000BE",
+  "name": "Rotor-Wc-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wc-RM-1": {
+  "data": [
+   [
+    "Current",
+    "I",
+    "Amperes",
+    "A",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Current sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001C000B000000BE",
+  "name": "Rotor-Wc-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wc-RM-2": {
+  "data": [
+   [
+    "Current",
+    "I",
+    "Amperes",
+    "A",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Current sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001C000B000000BE",
+  "name": "Rotor-Wc-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wc-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Current sensor (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000001C000B000000BE",
+  "name": "Rotor-Wc-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wt-RM-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    84.510279556
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens, IRNTC10K variant)",
+  "fw_version": 1,
+  "id": "000000A93C000000001B000B000000BE",
+  "name": "Rotor-Wt-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wt-RM-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    63.585223545
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens, IRNTC10K variant)",
+  "fw_version": 1,
+  "id": "000000A93C000000001B000B000000BE",
+  "name": "Rotor-Wt-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wt-RM-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    53.411004604
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens, IRNTC10K variant)",
+  "fw_version": 1,
+  "id": "000000A93C000000001B000B000000BE",
+  "name": "Rotor-Wt-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wt-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "NTC thermistor temperature (Farsens, IRNTC10K variant)",
+  "fw_version": null,
+  "id": "000000A93C000000001B000B000000BE",
+  "name": "Rotor-Wt-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wv-RM-0": {
+  "data": [
+   [
+    "Voltage",
+    "V",
+    "Volts",
+    "V",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Voltage sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001D000B000000BE",
+  "name": "Rotor-Wv-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wv-RM-1": {
+  "data": [
+   [
+    "Voltage",
+    "V",
+    "Volts",
+    "V",
+    23.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Voltage sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001D000B000000BE",
+  "name": "Rotor-Wv-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wv-RM-2": {
+  "data": [
+   [
+    "Voltage",
+    "V",
+    "Volts",
+    "V",
+    -12.25
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Voltage sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000001D000B000000BE",
+  "name": "Rotor-Wv-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Rotor-Wv-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Voltage sensor (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000001D000B000000BE",
+  "name": "Rotor-Wv-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Spectre-RM-0": {
+  "data": [
+   [
+    "Light",
+    "L",
+    "Lux",
+    "lx",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Light sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000F000B000000BE",
+  "name": "Spectre-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Spectre-RM-1": {
+  "data": [
+   [
+    "Light",
+    "L",
+    "Lux",
+    "lx",
+    969.6
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Light sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000F000B000000BE",
+  "name": "Spectre-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Spectre-RM-2": {
+  "data": [
+   [
+    "Light",
+    "L",
+    "Lux",
+    "lx",
+    161021952.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Light sensor (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C000000000F000B000000BE",
+  "name": "Spectre-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Spectre-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Light sensor (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C000000000F000B000000BE",
+  "name": "Spectre-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Zygos-RM-0": {
+  "data": [
+   [
+    "Weight",
+    "W",
+    "count",
+    "",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Load cell (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000011000B000000BE",
+  "name": "Zygos-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Zygos-RM-1": {
+  "data": [
+   [
+    "Weight",
+    "W",
+    "count",
+    "",
+    1234.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Load cell (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000011000B000000BE",
+  "name": "Zygos-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Zygos-RM-2": {
+  "data": [
+   [
+    "Weight",
+    "W",
+    "count",
+    "",
+    -1000.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Load cell (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000011000B000000BE",
+  "name": "Zygos-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Zygos-RM-3": {
+  "data": [
+   [
+    "Weight",
+    "W",
+    "count",
+    "",
+    32767.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Load cell (Farsens)",
+  "fw_version": 1,
+  "id": "000000A93C0000000011000B000000BE",
+  "name": "Zygos-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "farsens-Zygos-RM-bad-preamble": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Load cell (Farsens)",
+  "fw_version": null,
+  "id": "000000A93C0000000011000B000000BE",
+  "name": "Zygos-RM",
+  "sn": 47244640446,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "nfc-EVAL-SNFC-RHAT-fragment": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.45
+   ],
+   [
+    "Humidity",
+    "RH",
+    "Percent",
+    "%",
+    45.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NFC Temperature & Humidity Sensor",
+  "fw_version": null,
+  "id": "04AABBCCDD",
+  "name": "EVAL-SNFC-RHAT",
+  "sn": null,
+  "store_url": null,
+  "technology": "NFC"
+ },
+ "nfc-EVAL-SNFC-RHAT-legacy": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    23.45
+   ],
+   [
+    "Humidity",
+    "RH",
+    "Percent",
+    "%",
+    45.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "NFC Temperature & Humidity Sensor",
+  "fw_version": null,
+  "id": "04AABBCCDD",
+  "name": "EVAL-SNFC-RHAT",
+  "sn": null,
+  "store_url": null,
+  "technology": "NFC"
+ },
+ "nfc-no-data": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "NFC Temperature & Humidity Sensor",
+  "fw_version": null,
+  "id": "04AABBCCDD",
+  "name": "EVAL-SNFC-RHAT",
+  "sn": null,
+  "store_url": null,
+  "technology": "NFC"
+ },
+ "rain-AT-128bit": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    2.91
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D30101000001",
+  "name": "EVAL-SID-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-ACC-fw1-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 1,
+  "id": "000000F1D3020100A1B2",
+  "name": "EVAL-SID-ACC",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-ACC-fw1-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    1.234
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 1,
+  "id": "000000F1D3020100A1B2",
+  "name": "EVAL-SID-ACC",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-ACC-fw1-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    -1.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    -1.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    -1.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 1,
+  "id": "000000F1D3020100A1B2",
+  "name": "EVAL-SID-ACC",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-ACC-fw1-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    32.767
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    32.767
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    32.767
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 1,
+  "id": "000000F1D3020100A1B2",
+  "name": "EVAL-SID-ACC",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-AT-fw1-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3010100A1B2",
+  "name": "EVAL-SID-AT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-AT-fw1-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    12.34
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3010100A1B2",
+  "name": "EVAL-SID-AT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-AT-fw1-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -10.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3010100A1B2",
+  "name": "EVAL-SID-AT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-AT-fw1-3": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    327.67
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3010100A1B2",
+  "name": "EVAL-SID-AT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-BAT-fw1-0": {
+  "data": [
+   [
+    "Battery Level",
+    "Bat",
+    "Volts",
+    "V",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Battery Voltage Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3080100A1B2",
+  "name": "EVAL-SID-BAT",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-BAT-fw1-1": {
+  "data": [
+   [
+    "Battery Level",
+    "Bat",
+    "Volts",
+    "V",
+    4.5
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Battery Voltage Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3080100A1B2",
+  "name": "EVAL-SID-BAT",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-BAT-fw1-2": {
+  "data": [
+   [
+    "Battery Level",
+    "Bat",
+    "Volts",
+    "V",
+    65.535
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Battery Voltage Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3080100A1B2",
+  "name": "EVAL-SID-BAT",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-CTN-fw1-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    52.795859523
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3060100A1B2",
+  "name": "EVAL-SID-CTN",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-CTN-fw1-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    24.989009116
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3060100A1B2",
+  "name": "EVAL-SID-CTN",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-CTN-fw1-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    3.921987698
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3060100A1B2",
+  "name": "EVAL-SID-CTN",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-MGF-fw1-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3030100A1B2",
+  "name": "EVAL-SID-MGF",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-MGF-fw1-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    1.234
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    1.234
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    1.234
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3030100A1B2",
+  "name": "EVAL-SID-MGF",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-MGF-fw1-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    -1.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    -1.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    -1.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3030100A1B2",
+  "name": "EVAL-SID-MGF",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-MGF-fw1-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    32.767
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    32.767
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    32.767
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3030100A1B2",
+  "name": "EVAL-SID-MGF",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-P-fw1-0": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Bars",
+    "bar",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3040100A1B2",
+  "name": "EVAL-SID-P",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-P-fw1-1": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Bars",
+    "bar",
+    4.5
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    12.34
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3040100A1B2",
+  "name": "EVAL-SID-P",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-P-fw1-2": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Bars",
+    "bar",
+    65.535
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -10.0
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3040100A1B2",
+  "name": "EVAL-SID-P",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-P-fw1-3": {
+  "data": [
+   [
+    "Pressure",
+    "P",
+    "Bars",
+    "bar",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    327.67
+   ]
+  ],
+  "datasheet_url": null,
+  "description": "Pressure Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3040100A1B2",
+  "name": "EVAL-SID-P",
+  "sn": 41394,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-RHAT-fw1-0": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3050100A1B2",
+  "name": "EVAL-SID-RHAT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-RHAT-fw1-1": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    45.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    12.34
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3050100A1B2",
+  "name": "EVAL-SID-RHAT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-RHAT-fw1-2": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    655.35
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -10.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3050100A1B2",
+  "name": "EVAL-SID-RHAT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-EVAL-SID-RHAT-fw1-3": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    327.67
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor",
+  "fw_version": 1,
+  "id": "000000F1D3050100A1B2",
+  "name": "EVAL-SID-RHAT",
+  "sn": 41394,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "rain-not-senseid": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Standard Rain ID tag",
+  "fw_version": null,
+  "id": "E28011606000020D5A2B3C4D",
+  "name": "Rain ID",
+  "sn": null,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "rain-unknown-type": {
+  "data": null,
+  "datasheet_url": null,
+  "description": "Unknown SenseID type",
+  "fw_version": null,
+  "id": "000000F1D37701000001123456",
+  "name": "Unknown SenseID type",
+  "sn": null,
+  "store_url": null,
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-fw1-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-fw1-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    1.234
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-fw1-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    -1.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    -1.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    -1.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-fw1-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    32.767
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    32.767
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    32.767
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-no-usermem": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-stale00": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-ACC-staleFF": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-ACC-1V3.pdf",
+  "description": "3-Axis Accelerometer (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D302FF0000000001",
+  "name": "EVAL-SREAD-ACC",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-acc-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-fw1-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-fw1-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    12.34
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-fw1-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    -10.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-fw1-3": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-no-usermem": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-stale00": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-AT-staleFF": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-AT-1V3.pdf",
+  "description": "Ambient Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D301FF0000000001",
+  "name": "EVAL-SREAD-AT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-at-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-fw1-0": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    52.795859523
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-fw1-1": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    24.989009116
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-fw1-2": {
+  "data": [
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    3.921987698
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-no-usermem": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-stale00": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-CTN-staleFF": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-CTN-1V3.pdf",
+  "description": "Contact Temperature Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D306FF0000000001",
+  "name": "EVAL-SREAD-CTN",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-ctn-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-fw1-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-fw1-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    1.234
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    1.234
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    1.234
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-fw1-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    -1.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    -1.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    -1.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-fw1-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gauss",
+    "gauss",
+    32.767
+   ],
+   [
+    "Y",
+    "Y",
+    "gauss",
+    "gauss",
+    32.767
+   ],
+   [
+    "Z",
+    "Z",
+    "gauss",
+    "gauss",
+    32.767
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-no-usermem": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-stale00": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-MGF-staleFF": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-MGF-1V3.pdf",
+  "description": "3-Axis Magnetic Field Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D303FF0000000001",
+  "name": "EVAL-SREAD-MGF",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-mgf-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-fw1-0": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    0.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-fw1-1": {
+  "data": [
+   [
+    "Humidity",
+    "RH",
+    "RH%",
+    "%",
+    45.0
+   ],
+   [
+    "Temperature",
+    "T",
+    "Celsius",
+    "C",
+    12.34
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-fw1-2": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-fw1-3": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": 1,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-no-usermem": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-stale00": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ },
+ "sread-EVAL-SREAD-RHAT-staleFF": {
+  "data": null,
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-SID-RHAT-1V3.pdf",
+  "description": "Ambient Humidity Sensor (Kliskatek senseRead, datagram in User memory)",
+  "fw_version": null,
+  "id": "000000F1D305FF0000000001",
+  "name": "EVAL-SREAD-RHAT",
+  "sn": 1,
+  "store_url": "https://www.kliskatek.com/producto/eval-sid-rhat-dkw/",
+  "technology": "RAIN"
+ }
+}

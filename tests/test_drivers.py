@@ -482,3 +482,124 @@ def test_thingmagic_failed_connect_leaves_nothing_open():
     assert r.driver._sock is None and not r.driver.is_connected()
     assert not [t for t in threading.enumerate() if t.name.startswith('thingmagic-llrp') and t.is_alive()]
     server.close()
+
+
+# ── Impinj R700 (IoT Device Interface) ──────────────────
+
+class FakeIot(Recorder):
+    def __init__(self):
+        self.cb = None
+        self.connects = 0
+        self.dbm, self.ants, self.rf, self.reads, self.filter = 30.0, [True, False, False, False], None, None, None
+        self._stream_running = False
+        self.runs = []
+
+    def connect(self, ip, user, password):
+        self.connects += 1
+        return ip != 'bad'
+
+    def disconnect(self):
+        self._stream_running = False
+
+    def set_notification_callback(self, cb):
+        self.cb = cb
+
+    def get_reader_info(self):
+        return SimpleNamespace(firmware_version='1.5', model='R700', region='ETSI', antenna_count=2,
+                               min_tx_power_cdbm=1000, max_tx_power_cdbm=3000, serial_number='370-22-1234')
+
+    def get_tx_power(self):
+        return self.dbm
+
+    def set_tx_power(self, dbm):
+        self.dbm = dbm
+
+    def get_antenna_config(self):
+        return list(self.ants)
+
+    def set_antenna_config(self, config):
+        self.ants = list(config)
+
+    def set_rf_mode(self, mode):
+        self.rf = int(mode)
+
+    def set_tag_memory_reads(self, reads):
+        self.reads = reads
+
+    def set_tag_filter(self, f):
+        self.filter = f
+
+    def start(self):
+        self._stream_running = True
+        self.runs.append(('start', self.dbm))
+        return True
+
+    def stop(self):
+        self._stream_running = False
+        self.runs.append(('stop', self.dbm))
+        return True
+
+
+SCHEMA = {'properties': {'antennaConfigs': {'items': {'properties': {
+    'antennaPort': {'type': 'integer', 'minimum': 1, 'maximum': 4},
+    'transmitPowerCdbm': {'type': 'integer', 'minimum': 1000, 'maximum': 3300}}}}}}
+
+
+@pytest.fixture
+def iot(monkeypatch):
+    from senseid.readers import impinj_iot as mod
+    monkeypatch.setattr(mod, 'ImpinjIot', FakeIot)
+    api = {'/api/v1/system/image': {'primaryFirmware': '10.3.0+git.abc.build'},
+           '/api/v1/profiles/inventory/presets-schema': SCHEMA}
+    monkeypatch.setattr(mod.SenseidImpinjIot, '_api_get', lambda self, path, timeout=4.0: api.get(path))
+    r = mod.SenseidImpinjIot(username='root', password='secret')
+    r.WATCH_PERIOD_S = 0.05
+    assert r.connect('10.0.0.2')
+    yield r
+    r.disconnect()
+
+
+def test_iot_connect_takes_the_real_limits(iot):
+    d = iot.get_details()
+    assert (d.model_name, d.firmware_version, d.antenna_count) == ('R700', '10.3.0', 4)   # not the driver's 1.5 / 2
+    assert (d.min_tx_power, d.max_tx_power, d.technology) == (10.0, 33.0, SenseidTechnologies.RAIN)
+    assert d.serial_number == '370-22-1234'
+    assert iot.driver.dbm == 33.0 and iot.driver.ants == [True, False, False, False] and iot.driver.rf == 246
+
+
+def test_iot_senseread_reads_6_words_and_filters(iot):
+    iot.set_mode(SenseidReaderMode.SENSEREAD)
+    assert iot.driver.reads == [{'memoryBank': 'user', 'wordOffset': 0x100, 'wordCount': 6}]
+    assert iot.driver.filter['selectFilters'][0]['mask']['maskHex'] == '00'
+    iot.set_mode(SenseidReaderMode.SENSEID)
+    assert iot.driver.reads is None and iot.driver.filter is None
+
+
+def test_iot_settings_restart_the_inventory(iot):
+    sink = Sink()
+    iot.start_inventory_async(sink.on_tag, sink.on_error)
+    iot.set_tx_power(20)
+    assert iot.driver.runs[-2:] == [('stop', 33.0), ('start', 20.0)]
+    iot.driver.cb(SimpleNamespace(epc=SID_AT, user_mem=None))
+    assert wait_for(lambda: sink.names() == ['EVAL-SID-AT'])
+
+
+def test_iot_stream_drop_is_reported_and_resumed(iot):
+    sink = Sink()
+    iot.start_inventory_async(sink.on_tag, sink.on_error)
+    iot.set_tx_power(25)
+    iot.driver._stream_running = False             # impinj-iot's stream thread ended on its own
+    assert wait_for(lambda: sink.errors)
+    assert sink.errors[0].error_type == SenseidReaderError.CONNECTION_LOST
+    assert iot.state == ReaderState.ERROR
+    assert iot.resume_from_error()
+    assert iot.state == ReaderState.RUNNING and iot.driver.connects == 2
+    assert iot.driver.dbm == 25                     # not back to max
+
+
+def test_iot_bad_address(monkeypatch):
+    from senseid.readers import impinj_iot as mod
+    monkeypatch.setattr(mod, 'ImpinjIot', FakeIot)
+    r = mod.SenseidImpinjIot()
+    assert r.connect('bad') is False
+    assert 'LLRP mode' in r.last_error

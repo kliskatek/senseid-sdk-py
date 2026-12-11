@@ -10,7 +10,6 @@
 
 Callbacks are called from a thread of the SDK, never from the reader's own I/O thread; see `base.SenseidReader`.
 """
-import importlib
 from typing import Optional, Union
 
 from .base import SenseidReader
@@ -21,16 +20,58 @@ __all__ = ['SenseidReader', 'ReaderState', 'SenseidReaderConnectionInfo', 'Sense
            'SenseidReaderError', 'SenseidReaderMode', 'SupportedSenseidReader', 'create_SenseidReader',
            'get_supported_readers']
 
-# driver -> (module, class, pip extra that installs its dependencies)
+def _acr1552():
+    from .acr1552 import SenseidAcr1552
+    return SenseidAcr1552
+
+
+def _impinj_iot():
+    from .impinj_iot import SenseidImpinjIot
+    return SenseidImpinjIot
+
+
+def _impinj_llrp():
+    from .impinj_llrp import SenseidImpinjLlrp
+    return SenseidImpinjLlrp
+
+
+def _klsblelcr():
+    from .klsblelcr import SenseidKlSbleLcr
+    return SenseidKlSbleLcr
+
+
+def _nurapy():
+    from .nurapy import SenseidNurapy
+    return SenseidNurapy
+
+
+def _redrcp():
+    from .redrcp import SenseidReaderRedRcp
+    return SenseidReaderRedRcp
+
+
+def _thingmagic_llrp():
+    from .thingmagic_llrp import SenseidThingMagicLlrp
+    return SenseidThingMagicLlrp
+
+
+def _zebra_llrp():
+    from .zebra_llrp import SenseidZebraLlrp
+    return SenseidZebraLlrp
+
+
+# driver -> (loader of its class, pip extra that installs its dependencies). The loaders import on first use (a
+# driver's dependencies are only needed if it is used) with plain import statements, so that PyInstaller and other
+# freezers find every driver.
 _DRIVERS = {
-    SupportedSenseidReader.ACR1552: ('.acr1552', 'SenseidAcr1552', 'nfc'),
-    SupportedSenseidReader.IMPINJ_IOT: ('.impinj_iot', 'SenseidImpinjIot', 'impinj'),
-    SupportedSenseidReader.IMPINJ_LLRP: ('.impinj_llrp', 'SenseidImpinjLlrp', 'impinj'),
-    SupportedSenseidReader.KLSBLELCR: ('.klsblelcr', 'SenseidKlSbleLcr', 'sble'),
-    SupportedSenseidReader.NURAPY: ('.nurapy', 'SenseidNurapy', 'nur'),
-    SupportedSenseidReader.REDRCP: ('.redrcp', 'SenseidReaderRedRcp', 'redrcp'),
-    SupportedSenseidReader.THINGMAGIC_LLRP: ('.thingmagic_llrp', 'SenseidThingMagicLlrp', 'thingmagic'),
-    SupportedSenseidReader.ZEBRA_LLRP: ('.zebra_llrp', 'SenseidZebraLlrp', 'zebra'),
+    SupportedSenseidReader.ACR1552: (_acr1552, 'nfc'),
+    SupportedSenseidReader.IMPINJ_IOT: (_impinj_iot, 'impinj'),
+    SupportedSenseidReader.IMPINJ_LLRP: (_impinj_llrp, 'impinj'),
+    SupportedSenseidReader.KLSBLELCR: (_klsblelcr, 'sble'),
+    SupportedSenseidReader.NURAPY: (_nurapy, 'nur'),
+    SupportedSenseidReader.REDRCP: (_redrcp, 'redrcp'),
+    SupportedSenseidReader.THINGMAGIC_LLRP: (_thingmagic_llrp, 'thingmagic'),
+    SupportedSenseidReader.ZEBRA_LLRP: (_zebra_llrp, 'zebra'),
 }
 
 
@@ -52,12 +93,11 @@ def create_SenseidReader(reader_info: Union[SenseidReaderConnectionInfo, Support
     else:
         driver = reader_info
     driver = SupportedSenseidReader(driver)
-    module_name, class_name, extra = _DRIVERS[driver]
+    load, extra = _DRIVERS[driver]
     try:
-        module = importlib.import_module(module_name, __name__)
+        cls = load()
     except ImportError as e:
         raise ImportError(f'{driver.value} needs extra dependencies: pip install "senseid[{extra}]" ({e})') from e
-    cls = getattr(module, class_name)
     if driver == SupportedSenseidReader.IMPINJ_IOT:
         return cls(username=username, password=password)
     return cls()

@@ -1,9 +1,20 @@
-import logging
-from enum import Enum
-from typing import List, Tuple, Optional
+"""SenseNFC tags (KL003): the NDEF URI record carries the raw values; BULK reads carry samples.
 
-from .. import SenseidData, SenseidTag, SenseidTechnologies
-from .yaml import SENSEID_NFC_DEF, SenseidNfcDataDef
+NDEF: CC file `E1 40 ..`, NDEF TLV `03 len`, a short URI record (`D1 01 len 'U'`, URI prefix code, URI). The raw
+values go in the URI:
+- `host/page.html#VAL1,VAL2` (current) or `IP:PORT/VAL1,VAL2` (legacy): the default type of the definitions;
+- `IP:PORT/TYPE_HEX/VAL1,VAL2`: that type, if the definitions have it.
+The values are converted with the channels of the type (transform, valid_range...), as in RAIN and BLE.
+"""
+import logging
+from datetime import datetime
+from enum import Enum
+from typing import List, Optional, Tuple
+
+from ..decode import Hex, InvalidInputError, convert, to_bytes
+from ..definitions import definition
+from ..model import SenseidTag, SenseidTechnologies
+from ..status import TagStatus
 
 logger = logging.getLogger(__name__)
 
@@ -14,226 +25,124 @@ class Endianness(Enum):
 
 
 URI_PREFIXES = {
-    0x00: "",
-    0x01: "http://www.",
-    0x02: "https://www.",
-    0x03: "http://",
-    0x04: "https://",
-    0x05: "tel:",
-    0x06: "mailto:",
-    0x07: "ftp://anonymous:anonymous@",
-    0x08: "ftp://ftp.",
-    0x09: "ftps://",
-    0x0A: "sftp://",
-    0x0B: "smb://",
-    0x0C: "nfs://",
-    0x0D: "ftp://",
-    0x0E: "dav://",
-    0x0F: "news:",
-    0x10: "telnet://",
-    0x11: "imap:",
-    0x12: "rtsp://",
-    0x13: "urn:",
-    0x14: "pop:",
-    0x15: "sip:",
-    0x16: "sips:",
-    0x17: "tftp:",
-    0x18: "btspp://",
-    0x19: "btl2cap://",
-    0x1A: "btgoep://",
-    0x1B: "tcpobex://",
-    0x1C: "irdaobex://",
-    0x1D: "file://",
-    0x1E: "urn:epc:id:",
-    0x1F: "urn:epc:tag:",
-    0x20: "urn:epc:pat:",
-    0x21: "urn:epc:raw:",
-    0x22: "urn:epc:",
-    0x23: "urn:nfc:",
+    0x00: "", 0x01: "http://www.", 0x02: "https://www.", 0x03: "http://", 0x04: "https://", 0x05: "tel:",
+    0x06: "mailto:", 0x07: "ftp://anonymous:anonymous@", 0x08: "ftp://ftp.", 0x09: "ftps://", 0x0A: "sftp://",
+    0x0B: "smb://", 0x0C: "nfs://", 0x0D: "ftp://", 0x0E: "dav://", 0x0F: "news:", 0x10: "telnet://",
+    0x11: "imap:", 0x12: "rtsp://", 0x13: "urn:", 0x14: "pop:", 0x15: "sip:", 0x16: "sips:", 0x17: "tftp:",
+    0x18: "btspp://", 0x19: "btl2cap://", 0x1A: "btgoep://", 0x1B: "tcpobex://", 0x1C: "irdaobex://",
+    0x1D: "file://", 0x1E: "urn:epc:id:", 0x1F: "urn:epc:tag:", 0x20: "urn:epc:pat:", 0x21: "urn:epc:raw:",
+    0x22: "urn:epc:", 0x23: "urn:nfc:",
 }
 
 
 def convert_to_uint(data, uint_size, endianness):
-    """Converts raw bytes into integers according to size and endianness."""
+    """Raw bytes to unsigned integers of uint_size bytes (a trailing incomplete group is dropped)."""
     if data is None:
         return None
-
     result = []
-    for i in range(0, len(data), uint_size):
-        byte_group = list(data[i:i + uint_size])
-        if len(byte_group) < uint_size:
-            break
-        if endianness == Endianness.LITTLE.value:
-            byte_group.reverse()
-        value = 0
-        for byte_val in byte_group:
-            value = (value << 8) | byte_val
-        result.append(value)
-
+    for i in range(0, len(data) - uint_size + 1, uint_size):
+        result.append(int.from_bytes(bytes(data[i:i + uint_size]), 'big' if endianness else 'little'))
     return result
 
 
-def parse_nfc_ndef(ndef_data: bytearray, uid: str = None) -> Tuple[Optional[SenseidTag], Optional[int]]:
-    """Parse NDEF data into a SenseidTag + identified type_id.
-
-    Returns (tag, type_id) where type_id is used for subsequent BULK parsing.
-    Returns (None, None) if NDEF is invalid.
-    """
-    if ndef_data is None or len(ndef_data) < 11:
-        logger.debug(f"NDEF packet too short: {len(ndef_data) if ndef_data else 0} bytes")
-        return _unknown_tag(uid), None
-
-    # Verify CC file (E1 40)
-    if ndef_data[0] != 0xE1 or ndef_data[1] != 0x40:
-        logger.debug(f"Invalid CC file: {ndef_data[0]:02X} {ndef_data[1]:02X}")
-        return _unknown_tag(uid), None
-
-    # Verify NDEF TLV
-    if ndef_data[4] != 0x03:
-        logger.debug(f"Invalid NDEF TLV: {ndef_data[4]:02X}")
-        return _unknown_tag(uid), None
-
-    # Verify type 'U' (URI)
-    if ndef_data[9] != 0x55:
-        logger.debug(f"NDEF type is not URI: {ndef_data[9]:02X}")
-        return _unknown_tag(uid), None
-
-    # URI Identifier Code
-    uri_prefix = URI_PREFIXES.get(ndef_data[10], "")
-
-    # Extract payload (URL)
-    payload_length = ndef_data[8]
-    payload_start = 11
-    payload_end = payload_start + payload_length - 1  # -1 because URI ID is already counted
-
-    if payload_end > len(ndef_data):
-        payload_end = len(ndef_data)
-
-    url_part = ''.join(chr(b) for b in ndef_data[payload_start:payload_end] if b != 0xFE and b != 0x00)
-    full_url = uri_prefix + url_part
-
-    # Extract type_id and sensor data from URL
-    # URL format: IP:PORT/VAL1,VAL2 -> use default_type
-    # Future: IP:PORT/TYPE_HEX/VAL1,VAL2
-    type_id, raw_values = _extract_type_and_values(url_part)
-
-    type_def = SENSEID_NFC_DEF.types.get(type_id)
-    if type_def is None:
-        return _unknown_tag(uid), None
-
-    data = _apply_data_def(raw_values, type_def.data_def) if raw_values else None
-
-    tag = SenseidTag(
-        technology=SenseidTechnologies.NFC,
-        fw_version=None,
-        sn=None,
-        id=uid or '',
-        name=type_def.name,
-        description=type_def.description,
-        data=data,
-        datasheet_url=type_def.datasheet_url,
-        store_url=type_def.store_url
-    )
-    logger.debug(f'NDEF parsed -> {tag}')
-    return tag, type_id
-
-
-def parse_nfc_bulk_sample(raw_values: list, sample_index: int,
-                          type_id: int, uid: str = None,
-                          timestamp=None) -> Optional[SenseidTag]:
-    """Parse a single bulk sample (one group of N values) into a SenseidTag.
-
-    raw_values: list of raw integer values for this sample (e.g., [temp_raw, hum_raw])
-    type_id: sensor type identified from previous NDEF read
-    timestamp: pre-computed timestamp for this sample (optional)
-    """
-    type_def = SENSEID_NFC_DEF.types.get(type_id)
-    if type_def is None:
-        return None
-
-    data = _apply_data_def(raw_values, type_def.data_def)
-
-    tag = SenseidTag(
-        technology=SenseidTechnologies.NFC,
-        fw_version=None,
-        sn=None,
-        id=uid or '',
-        name=type_def.name,
-        description=f'{type_def.description} (sample {sample_index})',
-        data=data,
-        datasheet_url=type_def.datasheet_url,
-        store_url=type_def.store_url
-    )
+def _tag(uid: Optional[str], name: str, description: str, status: TagStatus, data=None, type_def=None,
+         timestamp: Optional[datetime] = None) -> SenseidTag:
+    tag = SenseidTag(technology=SenseidTechnologies.NFC, fw_version=None, sn=None, id=uid or '', name=name,
+                     description=description, data=data, status=status,
+                     datasheet_url=type_def.datasheet_url if type_def else None,
+                     store_url=type_def.store_url if type_def else None)
     if timestamp is not None:
         tag.timestamp = timestamp
     return tag
 
 
+def _unknown_tag(uid: Optional[str] = None) -> SenseidTag:
+    return _tag(uid, 'NFC Tag', 'Unknown NFC tag', TagStatus.NOT_SENSEID)
+
+
+def _values(type_def, raw_values) -> Tuple[Optional[list], TagStatus]:
+    if not raw_values:
+        return None, TagStatus.NO_DATA
+    if len(raw_values) < len(type_def.data_def):
+        return None, TagStatus.BAD_PAYLOAD
+    return convert(zip(type_def.data_def, raw_values))
+
+
+def _uri(ndef: bytes) -> Optional[str]:
+    """The URI of the first record, without its prefix; None if this is not a SenseNFC NDEF."""
+    if len(ndef) < 11:
+        logger.debug('NDEF too short: %d bytes', len(ndef))
+        return None
+    if ndef[0] != 0xE1 or ndef[1] != 0x40:
+        logger.debug('Not a CC file: %02X %02X', ndef[0], ndef[1])
+        return None
+    if ndef[4] != 0x03:
+        logger.debug('Not an NDEF TLV: %02X', ndef[4])
+        return None
+    if ndef[9] != 0x55:
+        logger.debug('NDEF record is not a URI: %02X', ndef[9])
+        return None
+    end = min(11 + ndef[8] - 1, len(ndef))      # the payload length counts the URI prefix code
+    return ''.join(chr(b) for b in ndef[11:end] if b not in (0xFE, 0x00))
+
+
 def _extract_type_and_values(url_part: str) -> Tuple[int, Optional[List[int]]]:
-    """Extract sensor type ID and raw values from URL data part.
-
-    Current format: IP:PORT/VAL1,VAL2 -> returns (default_type, [VAL1, VAL2])
-    Future format:  IP:PORT/TYPE_HEX/VAL1,VAL2 -> returns (type_id, [VAL1, VAL2])
-    """
+    """Type id and raw values from the URI (see the module docstring)."""
+    d = definition('nfc')
     try:
-        # Data is in the URL fragment: path.html#VAL1,VAL2
         if '#' in url_part:
-            fragment = url_part.split('#', 1)[1]
-            values = [int(v) for v in fragment.split(',')]
-            return SENSEID_NFC_DEF.default_type, values
-
+            return d.default_type, [int(v) for v in url_part.split('#', 1)[1].split(',')]
         if '/' not in url_part:
-            return SENSEID_NFC_DEF.default_type, None
-
+            return d.default_type, None
         parts = url_part.split('/')
         data_part = parts[-1]
-
-        # Check if there's an explicit type in the URL (future format)
         if len(parts) >= 3:
             try:
                 type_id = int(parts[-2], 16)
-                if type_id in SENSEID_NFC_DEF.types:
-                    values = [int(v) for v in data_part.split(',')]
-                    return type_id, values
-            except (ValueError, IndexError):
+                if type_id in d.types:
+                    return type_id, [int(v) for v in data_part.split(',')]
+            except ValueError:
                 pass
-
-        # Legacy format: IP:PORT/VAL1,VAL2
         if ',' in data_part:
-            values = [int(v) for v in data_part.split(',')]
-            return SENSEID_NFC_DEF.default_type, values
-
-    except (ValueError, IndexError) as e:
-        logger.debug(f"Error extracting sensor data: {e}")
-
-    return SENSEID_NFC_DEF.default_type, None
+            return d.default_type, [int(v) for v in data_part.split(',')]
+    except ValueError as e:
+        logger.debug('No values in the NDEF URI %r: %s', url_part, e)
+    return d.default_type, None
 
 
-def _apply_data_def(raw_values: list, data_defs: List[SenseidNfcDataDef]) -> List[SenseidData]:
-    """Apply YAML data_def transforms to raw values. Shared by NDEF and BULK."""
-    result = []
-    for i, data_def in enumerate(data_defs):
-        if i >= len(raw_values):
-            break
-        value = data_def.coefficients[0] + data_def.coefficients[1] * raw_values[i]
-        result.append(SenseidData(
-            magnitude=data_def.magnitude,
-            magnitude_short=data_def.magnitude_short,
-            unit_long=data_def.unit_long,
-            unit_short=data_def.unit_short,
-            value=value
-        ))
-    return result
+def parse_nfc_ndef(ndef_data: Hex, uid: Optional[str] = None) -> Tuple[Optional[SenseidTag], Optional[int]]:
+    """Parse an NDEF read into (SenseidTag, type id); the type id is what the BULK samples are parsed with.
+
+    Never raises: a tag that is not SenseNFC's gives ("NFC Tag", None)."""
+    try:
+        ndef = to_bytes(ndef_data) or b''
+    except InvalidInputError:
+        logger.debug('NDEF is not bytes nor hex: %r', ndef_data)
+        return _unknown_tag(uid), None
+    url_part = _uri(ndef)
+    if url_part is None:
+        return _unknown_tag(uid), None
+    type_id, raw_values = _extract_type_and_values(url_part)
+    type_def = definition('nfc').types.get(type_id)
+    if type_def is None:
+        return _unknown_tag(uid), None
+    data, status = _values(type_def, raw_values)
+    tag = _tag(uid, type_def.name, type_def.description, status, data=data, type_def=type_def)
+    logger.debug('NDEF parsed -> %s', tag)
+    return tag, type_id
 
 
-def _unknown_tag(uid: str = None) -> SenseidTag:
-    """Create a SenseidTag for an unknown/unparseable NFC tag."""
-    return SenseidTag(
-        technology=SenseidTechnologies.NFC,
-        fw_version=None,
-        sn=None,
-        id=uid or '',
-        name='NFC Tag',
-        description='Unknown NFC tag',
-        data=None
-    )
+def parse_nfc(ndef_data: Hex, uid: Optional[str] = None) -> SenseidTag:
+    """Parse an NDEF read (as parse_nfc_ndef, without the type id)."""
+    return parse_nfc_ndef(ndef_data, uid)[0]
+
+
+def parse_nfc_bulk_sample(raw_values: list, sample_index: int, type_id: int, uid: Optional[str] = None,
+                          timestamp=None) -> Optional[SenseidTag]:
+    """One BULK sample (one raw value per channel) of a type found by a previous NDEF read; None if unknown type."""
+    type_def = definition('nfc').types.get(type_id)
+    if type_def is None:
+        return None
+    data, status = _values(type_def, raw_values)
+    return _tag(uid, type_def.name, f'{type_def.description} (sample {sample_index})', status, data=data,
+                type_def=type_def, timestamp=timestamp)

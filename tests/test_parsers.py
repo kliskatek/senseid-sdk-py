@@ -1,4 +1,7 @@
-"""Parser tests: golden vectors (must not change) and known bugs (xfail until the parser rework fixes them)."""
+"""Parser tests: golden vectors (the 1.7.3 results, which must not change) and the bugs of 1.7.3 that the rework fixed.
+
+The only intended change of a golden vector: a BLE beacon that is not SenseID's has its MAC as id (it was the
+whole beacon, so every payload of the same device was another tag)."""
 import json
 import logging
 import pathlib
@@ -38,49 +41,49 @@ def test_golden(case_id, family, args):
     assert got == expected
 
 
-# ── Known bugs (documentation/rework-2026-12.md, 2.2). strict: they must start passing when fixed. ──
+# ── Bugs of 1.7.3 (documentation/rework-2026-12.md, 2.2), fixed in step 3. ──
 
 def _ble_ctn(raw):
     return _ble_beacon(MAC, bytes([0x06, 0x02]) + raw.to_bytes(2, 'little'))
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.1: a CTN beacon without probe (4095) raises')
+# 2.2.1: a CTN beacon without probe (4095) raises (fixed)
 def test_ble_ctn_without_probe_does_not_raise():
     tag = parse('ble', (_ble_ctn(4095),))
     assert tag.name == 'EVAL-SBLE-CTN'
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.1: a CTN beacon reading 0 raises')
+# 2.2.1: a CTN beacon reading 0 raises (fixed)
 def test_ble_ctn_zero_does_not_raise():
     tag = parse('ble', (_ble_ctn(0),))
     assert tag.name == 'EVAL-SBLE-CTN'
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.1: a short "KL" beacon raises')
+# 2.2.1: a short "KL" beacon raises (fixed)
 def test_ble_short_beacon_does_not_raise():
     tag = parse('ble', (_ble_beacon(MAC, bytes([0x05, 0x02, 0x66])),))
     assert tag.data is None
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.4: unknown BLE types all get id "ID"')
+# 2.2.4: unknown BLE types all get id "ID" (fixed)
 def test_ble_unknown_types_keep_their_mac():
     tag = parse('ble', (_ble_beacon(MAC, bytes([0x77, 0x02, 0, 0])),))
     assert MAC[:2] in tag.id.replace(':', '')
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.4: a flags AD before the name AD hides the SenseID beacon')
+# 2.2.4: a flags AD before the name AD hides the SenseID beacon (fixed)
 def test_ble_beacon_with_flags_first():
     beacon = MAC + '020106' + '03094B4C' + '07FFFFFF' + '0502' + '66668000'
     assert parse('ble', (beacon,)).name == 'EVAL-SBLE-RHAT'
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.6: the RAIN parser does not take bytes')
+# 2.2.6: the RAIN parser does not take bytes (fixed)
 def test_rain_accepts_bytes():
     tag = parse('rain', (bytes.fromhex('000000F1D3010100A1B2D204'),))
     assert tag.name == 'EVAL-SID-AT'
 
 
-@pytest.mark.xfail(strict=True, reason='2.2.3: a SenseRead CTN without probe logs an ERROR traceback')
+# 2.2.3: a SenseRead CTN without probe logs an ERROR traceback (fixed)
 def test_senseread_ctn_without_probe_is_quiet(caplog):
     with caplog.at_level(logging.WARNING):
         parse('senseread', ('000000F1D306FF0000000001', '01FF0F0000000000'))

@@ -1,249 +1,204 @@
+"""Phychips RED4S over USB serial (package `redrcp`).
+
+The RED4S has no embedded read in its inventory, so SENSEREAD runs a loop of its own: a short inventory to learn the
+EPCs in the field, then an explicit Read of USER 0x100 on each senseRead/Farsens tag, in turns.
+"""
 import logging
 import threading
 import time
-from typing import List, Callable, Optional
+from typing import List, Optional
 
-from redrcp import RedRcp, NotificationTpeCuiii, NotificationTpeCuiiiRssi, NotificationTpeCuiiiTid, ParamMemory
+from redrcp import NotificationTpeCuiii, NotificationTpeCuiiiRssi, NotificationTpeCuiiiTid, ParamMemory, RedRcp
 
-from ..parsers import SenseidTag
-from ..parsers.farsens import SenseidFarsensTag
 from ..parsers.farsens.yaml import SENSEID_FARSENS_DEF
-from ..parsers.senseread import SenseidSenseReadTag, is_senseid_senseread_epc
-from ..parsers.senseread.yaml import SENSEID_SENSEREAD_DEF
-from ..parsers.rain import SenseidRainTag
-from ..readers import SenseidReader, SenseidReaderDetails, SenseidReaderMode
+from ..parsers.senseread import is_senseid_senseread_epc
+from ..parsers.uhf import senseread_read_plan
+from .base import SenseidReader
+from .model import SenseidReaderDetails, SenseidReaderError, SenseidReaderMode
 
 logger = logging.getLogger(__name__)
 
-
 SENSEREAD_OP_PERIOD_S = 0.1          # min interval between consecutive operations
 SENSEREAD_INVENTORY_WINDOW_S = 0.08  # how long the inventory op holds the air
-SENSEREAD_USER_WORD_PTR = 0x100
+WATCH_PERIOD_S = 0.5                 # how often the SENSEID worker checks that the port is still there
+
+
+def _needs_read(epc_hex: str) -> bool:
+    try:
+        epc = bytes.fromhex(epc_hex)
+    except ValueError:
+        return False
+    return epc[:len(SENSEID_FARSENS_DEF.pen_header)] == bytes(SENSEID_FARSENS_DEF.pen_header) or \
+        is_senseid_senseread_epc(epc)
 
 
 class SenseidReaderRedRcp(SenseidReader):
+    """The driver object is made on every connect: redrcp starts its receive thread in the constructor and ends it on
+    disconnect, so an object that was disconnected once never receives again."""
+
+    supported_modes = (SenseidReaderMode.SENSEID, SenseidReaderMode.SENSEREAD)
 
     def __init__(self):
+        super().__init__()
+        self.driver: Optional[RedRcp] = None
+        self._worker: Optional[threading.Thread] = None
+        self._worker_stop = threading.Event()
+        self._seen_lock = threading.Lock()
+        self._seen: set = set()
+        self._collecting = False
+        self._senseread_running = False   # the mode the running inventory started with (set_mode changes it first)
+
+    # ── connection ──────────────────────────────────────
+
+    def _connect(self, connection_string: str):
         self.driver = RedRcp()
-        self.notification_callback = None
-        self.details = None
-        self._mode: SenseidReaderMode = SenseidReaderMode.SENSEID
-        # SENSEREAD loop state
-        self._senseread_thread: Optional[threading.Thread] = None
-        self._senseread_stop = threading.Event()
-        self._senseread_word_count: int = 0
-        self._senseread_seen_lock = threading.Lock()
-        self._senseread_seen: set[str] = set()
-
-    def connect(self, connection_string: str):
         if not self.driver.connect(connection_string=connection_string):
-            return False
-        self.driver.set_notification_callback(self._redrcp_notification_callback)
-        # NOTE: set_anti_collision_mode / set_query_parameters here used to
-        # leave RED4S_v2.2.1_K firmware unable to inventory afterwards. The
-        # values stored in the reader's NVM work fine, so we don't override.
-        return True
+            self._release_driver()
+            raise ConnectionError(f'Cannot open {connection_string}')
+        self.driver.set_notification_callback(self._on_notification)
+        if not self.driver.get_info_model():
+            raise ConnectionError(f'No RED4S answers on {connection_string}')
+        # NOTE: set_anti_collision_mode / set_query_parameters here used to leave RED4S_v2.2.1_K firmware unable to
+        # inventory afterwards. The values stored in the reader's NVM work fine, so we don't override them.
 
-    @staticmethod
-    def _epc_bytes(epc_hex: str) -> bytes:
-        try:
-            return bytes.fromhex(epc_hex)
-        except (ValueError, TypeError):
-            return b''
+    def _disconnect(self):
+        self._stop_worker()
+        self._release_driver()
 
-    @staticmethod
-    def _is_farsens_epc(epc_bytes: bytes) -> bool:
-        pen = bytes(SENSEID_FARSENS_DEF.pen_header)
-        return epc_bytes[:len(pen)] == pen
-
-    @staticmethod
-    def _is_senseread_epc(epc_bytes: bytes) -> bool:
-        # SenseID Rain and SenseID SenseRead share the same PEN header. They
-        # are told apart by the type byte: each senseRead product has its own
-        # type id in SENSEID_SENSEREAD_DEF.types.
-        return is_senseid_senseread_epc(epc_bytes)
-
-    def _emit_tag(self, epc_hex: str, user_mem_hex: Optional[str]):
-        if self.notification_callback is None:
+    def _release_driver(self):
+        driver, self.driver = self.driver, None
+        if driver is None:
             return
-        epc_bytes = self._epc_bytes(epc_hex)
-        if self._is_farsens_epc(epc_bytes):
-            tag = SenseidFarsensTag(epc=epc_hex, user_mem_hex=user_mem_hex)
-        elif self._is_senseread_epc(epc_bytes):
-            tag = SenseidSenseReadTag(epc=epc_hex, user_mem_hex=user_mem_hex)
-        else:
-            tag = SenseidRainTag(epc=epc_hex)
-        self.notification_callback(tag)
+        driver.set_notification_callback(None)
+        driver.disconnect()
+        driver.RX_thread_run = False    # redrcp skips it when the port is already gone, and the thread spins on
 
-    def _redrcp_notification_callback(self, notif: NotificationTpeCuiii
-                                                | NotificationTpeCuiiiRssi
-                                                | NotificationTpeCuiiiTid):
-        try:
-            epc_hex = bytes(notif.epc).hex().upper()
-        except Exception:
-            return
-        if self._mode == SenseidReaderMode.SENSEREAD:
-            # Accumulate EPCs seen during the current inventory window; the
-            # senseRead loop will perform the explicit Read on each of them.
-            with self._senseread_seen_lock:
-                self._senseread_seen.add(epc_hex)
-        else:
-            self._emit_tag(epc_hex, user_mem_hex=None)
-
-    # ── Modes ─────────────────────────────────
-
-    def get_supported_modes(self) -> List[SenseidReaderMode]:
-        return [SenseidReaderMode.SENSEID, SenseidReaderMode.SENSEREAD]
-
-    def get_mode(self) -> SenseidReaderMode:
-        return self._mode
-
-    def set_mode(self, mode: SenseidReaderMode):
-        super().set_mode(mode)
-        self._mode = mode
-        if mode == SenseidReaderMode.SENSEREAD:
-            self._senseread_word_count = max(SENSEID_SENSEREAD_DEF.word_count,
-                                          SENSEID_FARSENS_DEF.word_count)
-            logger.info('Reader mode set to SENSEREAD (USER@0x%X, %d words)',
-                        SENSEREAD_USER_WORD_PTR, self._senseread_word_count)
-        else:
-            logger.info('Reader mode set to %s', mode.value)
-
-    # ── Inventory ─────────────────────────────
-
-    def start_inventory_async(self, notification_callback: Callable[[SenseidTag], None],
-                              error_callback=None):
-        self.notification_callback = notification_callback
-        if self._mode == SenseidReaderMode.SENSEREAD:
-            self._senseread_stop.clear()
-            self._senseread_thread = threading.Thread(
-                target=self._senseRead_loop, daemon=True, name='RedRcpSenseReadLoop')
-            self._senseread_thread.start()
-            return None
-        return self.driver.start_auto_read2()
-
-    def stop_inventory_async(self):
-        if self._senseread_thread is not None:
-            self._senseread_stop.set()
-            self._senseread_thread.join(timeout=2)
-            self._senseread_thread = None
-            return None
-        if self.driver.is_connected():
-            return self.driver.stop_auto_read2()
-        return None
-
-    def _is_senseRead_or_farsens(self, epc_hex: str) -> bool:
-        epc_bytes = self._epc_bytes(epc_hex)
-        return self._is_farsens_epc(epc_bytes) or self._is_senseread_epc(epc_bytes)
-
-    def _senseRead_loop(self):
-        """Rotating operations: [inventory, read sensor_1, read sensor_2, …]
-
-        CW stays on across consecutive Reads on the RED4S without needing
-        a set_cw(True) between them (verified empirically). The inventory
-        slot uses start_auto_read2/stop_auto_read2 to refresh the EPC
-        list so tags entering the field later get picked up.
-
-        Non-sensor tags (EPC PEN not senseRead/Farsens) are emitted once as
-        Rain ID and never re-read; that keeps the operation queue cheap
-        and avoids the driver's 3 s read timeout on random tags."""
-        sensor_epcs: list[str] = []
-        seen_passthrough: set[str] = set()
-
-        def do_inventory():
-            with self._senseread_seen_lock:
-                self._senseread_seen.clear()
-            try:
-                self.driver.start_auto_read2()
-            except Exception as e:
-                logger.error('senseRead_loop start_auto_read2 failed: %s', e)
-                return
-            self._senseread_stop.wait(SENSEREAD_INVENTORY_WINDOW_S)
-            try:
-                self.driver.stop_auto_read2()
-            except Exception:
-                pass
-            with self._senseread_seen_lock:
-                seen = set(self._senseread_seen)
-            new_sensor = [e for e in seen if self._is_senseRead_or_farsens(e)]
-            # Keep stable rotation order; append newcomers, drop strays.
-            sensor_epcs[:] = [e for e in sensor_epcs if e in new_sensor] + \
-                             [e for e in new_sensor if e not in sensor_epcs]
-            for epc in seen - set(sensor_epcs):
-                if epc not in seen_passthrough:
-                    seen_passthrough.add(epc)
-                    self._emit_tag(epc, None)
-
-        def do_read(epc_hex: str):
-            user_mem = None
-            try:
-                data = self.driver.read(epc_hex, ParamMemory.USER,
-                                        SENSEREAD_USER_WORD_PTR,
-                                        self._senseread_word_count)
-                if data:
-                    user_mem = bytes(data).hex().upper()
-            except Exception as e:
-                logger.debug('senseRead_loop read(%s) failed: %s', epc_hex, e)
-            self._emit_tag(epc_hex, user_mem)
-
-        try:
-            op_idx = 0
-            while not self._senseread_stop.is_set():
-                op_start = time.monotonic()
-                # Slot 0 = inventory, 1..N = sensor reads (rotating).
-                ops_len = 1 + len(sensor_epcs)
-                op = op_idx % ops_len
-                op_idx += 1
-                if op == 0:
-                    do_inventory()
-                else:
-                    do_read(sensor_epcs[op - 1])
-                elapsed = time.monotonic() - op_start
-                remaining = SENSEREAD_OP_PERIOD_S - elapsed
-                if remaining > 0:
-                    self._senseread_stop.wait(remaining)
-        finally:
-            try:
-                self.driver.set_cw(False)
-            except Exception:
-                pass
-
-    # ── Reader info / config ──────────────────
-
-    def disconnect(self):
-        self.driver.disconnect()
-
-    def get_details(self):
-        info_model = self.driver.get_info_model()
-        info_fw_version = self.driver.get_info_fw_version()
-        info_detail = self.driver.get_info_detail()
-        self.details = SenseidReaderDetails(
-            model_name=info_model,
-            region=info_detail.region.name,
-            firmware_version=info_fw_version,
+    def _read_details(self) -> SenseidReaderDetails:
+        detail = self.driver.get_info_detail()
+        return SenseidReaderDetails(
+            model_name=self.driver.get_info_model(),
+            region=detail.region.name if detail else None,
+            firmware_version=self.driver.get_info_fw_version(),
             antenna_count=1,
-            min_tx_power=info_detail.min_tx_power,
-            max_tx_power=info_detail.max_tx_power,
-            technology=self.technology,
+            min_tx_power=detail.min_tx_power if detail else None,
+            max_tx_power=detail.max_tx_power if detail else None,
         )
-        return self.details
 
-    def get_tx_power(self):
+    # ── settings ────────────────────────────────────────
+
+    def _get_tx_power(self) -> float:
         return self.driver.get_tx_power()
 
-    def set_tx_power(self, dbm):
-        if self.details is None:
-            self.get_details()
-        if dbm > self.details.max_tx_power:
-            dbm = self.details.max_tx_power
-            logger.warning('Power set to max power: ' + str(dbm))
-        if dbm < self.details.min_tx_power:
-            dbm = self.details.min_tx_power
-            logger.warning('Power set to min power: ' + str(dbm))
+    def _set_tx_power(self, dbm: float):
         self.driver.set_tx_power(dbm=dbm)
 
-    def get_antenna_config(self):
+    def _get_antenna_config(self) -> List[bool]:
         return [True]
 
-    def set_antenna_config(self, antenna_config_array: List[bool]):
-        pass
+    def _set_antenna_config(self, config: List[bool]):
+        pass   # one port
+
+    def _apply_mode(self, mode: SenseidReaderMode):
+        pass   # read by _start
+
+    # ── inventory ───────────────────────────────────────
+
+    def _start(self):
+        self._worker_stop.clear()
+        self._senseread_running = self.get_mode() == SenseidReaderMode.SENSEREAD
+        if self._senseread_running:
+            target = self._senseread_loop
+        else:
+            if not self.driver.start_auto_read2():
+                raise RuntimeError('The reader did not start the inventory')
+            target = self._watch
+        self._worker = threading.Thread(target=target, daemon=True, name='senseid-SenseidReaderRedRcp-worker')
+        self._worker.start()
+
+    def _stop(self):
+        self._stop_worker()
+        if self.driver is not None and self.driver.is_connected():
+            self.driver.stop_auto_read2()
+            if self._senseread_running:
+                self.driver.set_cw(False)
+        self._senseread_running = False
+
+    def _stop_worker(self):
+        self._worker_stop.set()
+        worker, self._worker = self._worker, None
+        if worker is not None and worker is not threading.current_thread():
+            worker.join(timeout=5)   # a Read in flight waits up to the driver's 3 s timeout
+
+    def _connection_lost(self) -> bool:
+        if self.driver is not None and self.driver.is_connected():
+            return False
+        self._report_error(SenseidReaderError(SenseidReaderError.CONNECTION_LOST,
+                                              f'{self._connection_string} is gone (USB unplugged?)'))
+        return True
+
+    def _watch(self):
+        while not self._worker_stop.wait(WATCH_PERIOD_S):
+            if self._connection_lost():
+                return
+
+    def _on_notification(self, notif: NotificationTpeCuiii | NotificationTpeCuiiiRssi | NotificationTpeCuiiiTid):
+        # Runs on redrcp's RxThread, which dies with any exception: catch everything.
+        try:
+            epc_hex = bytes(notif.epc).hex().upper()
+            if self._collecting:
+                with self._seen_lock:
+                    self._seen.add(epc_hex)
+            else:
+                self._deliver_rain(epc_hex)
+        except Exception:  # noqa: BLE001
+            logger.exception('RED4S notification')
+
+    def _senseread_loop(self):
+        """Rotating operations: [inventory, read sensor 1, read sensor 2, ...].
+
+        The carrier stays on across consecutive Reads on the RED4S without a set_cw(True) between them (verified).
+        The inventory slot refreshes the EPC list, so tags entering the field later are picked up. Tags that carry
+        their data in the EPC (SenseID, plain ID) are reported from every inventory slot, and never read."""
+        plan = senseread_read_plan()
+        sensors: List[str] = []
+        op_idx = 0
+        while not self._worker_stop.is_set():
+            op_start = time.monotonic()
+            op = op_idx % (1 + len(sensors))
+            op_idx += 1
+            if op == 0:
+                with self._seen_lock:
+                    self._seen.clear()
+                self._collecting = True
+                try:
+                    started = self.driver.start_auto_read2()
+                    self._worker_stop.wait(SENSEREAD_INVENTORY_WINDOW_S)
+                    self.driver.stop_auto_read2()
+                finally:
+                    self._collecting = False
+                if not started and self._connection_lost():
+                    return
+                with self._seen_lock:
+                    seen = set(self._seen)
+                in_field = [e for e in seen if _needs_read(e)]
+                # Keep a stable rotation order: newcomers at the end, tags that left dropped.
+                sensors[:] = [e for e in sensors if e in in_field] + [e for e in in_field if e not in sensors]
+                for epc in seen - set(sensors):
+                    self._deliver_rain(epc)
+            else:
+                epc = sensors[op - 1]
+                user_mem = None
+                try:
+                    data = self.driver.read(epc, ParamMemory.USER, plan['word_offset'], plan['word_count'])
+                    if data:
+                        user_mem = bytes(data).hex().upper()
+                except Exception as e:  # noqa: BLE001
+                    logger.debug('SENSEREAD read(%s) failed: %s', epc, e)
+                if self._worker_stop.is_set():
+                    return
+                if user_mem is None and self._connection_lost():
+                    return
+                self._deliver_rain(epc, user_mem)
+            remaining = SENSEREAD_OP_PERIOD_S - (time.monotonic() - op_start)
+            if remaining > 0:
+                self._worker_stop.wait(remaining)

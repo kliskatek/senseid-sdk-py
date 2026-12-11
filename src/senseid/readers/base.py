@@ -143,6 +143,7 @@ class SenseidReader:
     supported_modes: tuple = (SenseidReaderMode.SENSEID,)
     restart_to_apply: bool = False
     COMMAND_TIMEOUT = 20.0
+    RESUME_ERROR_TYPE = SenseidReaderError.CONNECTION_LOST   # what a failed resume reports
     STOP_WAIT = 2.0
 
     def __init__(self):
@@ -295,21 +296,42 @@ class SenseidReader:
                 self._state = ReaderState.CONNECTED
             return ok
 
-    def resume_from_error(self):
-        """After a CONNECTION_LOST error: reconnect and, if it was inventorying, start again."""
+    def resume_from_error(self) -> bool:
+        """After a fatal error: reconnect and start the inventory again. If that fails too, the error is reported
+        again to the error_callback (so the app can keep offering to resume) and this returns False."""
         with self._command('resume'):
             if self._state != ReaderState.ERROR:
-                return
-            self._resume()
+                return self._state == ReaderState.RUNNING
+            try:
+                self._resume()
+                return True
+            except Exception as e:  # noqa: BLE001
+                logger.warning('%s: resume failed: %s', type(self).__name__, e)
+                try:
+                    self._disconnect()
+                except Exception:  # noqa: BLE001
+                    logger.debug('disconnect after a failed resume', exc_info=True)
+                self._report_error(SenseidReaderError(self.RESUME_ERROR_TYPE, f'Resume failed: {e}'))
+                return False
 
     def _resume(self):
         """Default resume: reconnect with the same settings and restart the inventory."""
         self._delivery.pause(self.STOP_WAIT)
+        saved = {}
+        for name in ('_get_tx_power', '_get_antenna_config'):
+            try:
+                saved[name] = getattr(self, name)()
+            except Exception:  # noqa: BLE001
+                logger.debug('%s before resume', name, exc_info=True)
         try:
             self._disconnect()
         except Exception:  # noqa: BLE001
             logger.debug('disconnect before resume', exc_info=True)
         self._connect(self._connection_string)
+        if saved.get('_get_tx_power') is not None:
+            self._set_tx_power(saved['_get_tx_power'])
+        if saved.get('_get_antenna_config'):
+            self._set_antenna_config(list(saved['_get_antenna_config']))
         self._apply_mode(self._mode)
         self._delivery.open(self.notification_callback, self.error_callback)
         self._start()

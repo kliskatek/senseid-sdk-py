@@ -23,18 +23,13 @@ import queue
 import socket
 import struct
 import threading
-import time
 from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Callable, Dict, List, Optional
 
-from . import SenseidReader, SenseidReaderDetails, SenseidReaderError, SenseidReaderMode
-from ..parsers import SenseidTag
-from ..parsers.farsens import SenseidFarsensTag
-from ..parsers.farsens.yaml import SENSEID_FARSENS_DEF
-from ..parsers.rain import SenseidRainTag
-from ..parsers.senseread import SenseidSenseReadTag, is_senseid_senseread_epc
-from ..parsers.senseread.yaml import SENSEID_SENSEREAD_DEF
+from ..parsers.uhf import senseread_read_plan
+from .base import SenseidReader
+from .model import SenseidReaderDetails, SenseidReaderError, SenseidReaderMode
 
 logger = logging.getLogger(__name__)
 
@@ -207,6 +202,15 @@ class ThingMagicLlrp:
     # ── connection ──────────────────────────────────────
 
     def connect(self, ip: str, port: int = LLRP_PORT, timeout: float = 5.0):
+        try:
+            self._connect(ip, port, timeout)
+        except BaseException:
+            # The M6 takes one client at a time: never leave a half-open session behind.
+            self._closing = True
+            self._close_socket()
+            raise
+
+    def _connect(self, ip: str, port: int, timeout: float):
         self._sock = socket.create_connection((ip, port), timeout=timeout)
         self._sock.settimeout(timeout)
         mtype, _, body = self._recv_msg()
@@ -238,6 +242,9 @@ class ThingMagicLlrp:
 
     def disconnect(self):
         if not self._connected:
+            if self._sock is not None:      # connection lost: the socket is still open on our side
+                self._closing = True
+                self._close_socket()
             return
         try:
             self.stop()
@@ -583,122 +590,74 @@ class SenseidThingMagicLlrp(SenseidReader):
 
     Tari 25 us is forced because the M6 reads SenseID tags (whose MSP430 builds the replies with its own fixed timing)
     only with it, and Tari 12.5 us leaves them hung until they lose power (tested 10-dic-2026, EVAL-SID-RHAT fw 2).
-    SenseRead tags are read with either Tari."""
+    SenseRead tags are read with either Tari.
+
+    The M6 accepts one LLRP client at a time. Power, antennas and the embedded read are applied when the inventory
+    starts, so the base class restarts it to apply them while running."""
+
+    supported_modes = (SenseidReaderMode.SENSEID, SenseidReaderMode.SENSEREAD)
+    restart_to_apply = True
 
     def __init__(self):
+        super().__init__()
         self.driver = ThingMagicLlrp()
-        self.notification_callback = None
-        self.error_callback = None
-        self.details: Optional[SenseidReaderDetails] = None
-        self._mode = SenseidReaderMode.SENSEID
 
-    def connect(self, connection_string: str):
+    def _connect(self, connection_string: str):
         host, _, port = connection_string.partition(':')
-        try:
-            self.driver.connect(host, int(port) if port else LLRP_PORT)
-        except (OSError, ThingMagicLlrpError) as e:
-            logger.error('ThingMagic connect to %s failed: %s', connection_string, e)
-            return False
-        self.driver.error_callback = self._driver_error
+        self.driver.connect(host, int(port) if port else LLRP_PORT)
+        self.driver.error_callback = self._on_driver_error
+        self.driver.tag_callback = self._on_report
         self.driver.antennas = [1]
         self.driver.mode_id = 1
         self.driver.tari_ns = SENSEID_TARI_NS
         self.driver.session = 1
         self.driver.target = ThingMagicTarget.AB
-        self.get_details()
-        return True
 
-    def disconnect(self):
+    def _disconnect(self):
         self.driver.disconnect()
 
-    def get_details(self) -> SenseidReaderDetails:
-        if self.details is None:
-            info = self.driver.info
-            powers = list(info.power_table.values())
-            self.details = SenseidReaderDetails(
-                model_name=info.model,
-                region=info.region,
-                firmware_version=info.firmware_version,
-                antenna_count=info.antenna_count,
-                min_tx_power=min(powers) if powers else None,
-                max_tx_power=max(powers) if powers else None,
-            )
-        return self.details
+    def _read_details(self) -> SenseidReaderDetails:
+        info = self.driver.info
+        powers = list(info.power_table.values())
+        return SenseidReaderDetails(
+            model_name=info.model,
+            region=info.region,
+            firmware_version=info.firmware_version,
+            antenna_count=info.antenna_count,
+            min_tx_power=min(powers) if powers else None,
+            max_tx_power=max(powers) if powers else None,
+        )
 
-    def get_tx_power(self) -> float:
+    def _get_tx_power(self) -> float:
         return self.driver.current_power_dbm()
 
-    def set_tx_power(self, dbm: float):
+    def _set_tx_power(self, dbm: float):
         self.driver.power_index = self.driver.power_index_for_dbm(dbm)
         logger.info('TX power %.2f dBm (index %d)', self.driver.current_power_dbm(), self.driver.power_index)
 
-    def get_antenna_config(self) -> List[bool]:
+    def _get_antenna_config(self) -> List[bool]:
         n = self.driver.info.antenna_count or 4
         return [port in self.driver.antennas for port in range(1, n + 1)]
 
-    def set_antenna_config(self, antenna_config_array: List[bool]):
-        ports = [i + 1 for i, on in enumerate(antenna_config_array) if on]
-        if not ports:
-            ports = [1]
-            logger.warning('At least one antenna needs to be active. Enabling antenna 1.')
-        self.driver.antennas = ports
+    def _set_antenna_config(self, config: List[bool]):
+        self.driver.antennas = [i + 1 for i, on in enumerate(config) if on]
 
-    def get_supported_modes(self) -> List[SenseidReaderMode]:
-        return [SenseidReaderMode.SENSEID, SenseidReaderMode.SENSEREAD]
-
-    def get_mode(self) -> SenseidReaderMode:
-        return self._mode
-
-    def set_mode(self, mode: SenseidReaderMode):
-        super().set_mode(mode)
-        self._mode = mode
+    def _apply_mode(self, mode: SenseidReaderMode):
         if mode == SenseidReaderMode.SENSEREAD:
-            self.driver.memory_read = {
-                'memoryBank': SENSEID_SENSEREAD_DEF.memory_bank.value,
-                'wordOffset': SENSEID_SENSEREAD_DEF.word_offset,
-                'wordCount': max(SENSEID_SENSEREAD_DEF.word_count, SENSEID_FARSENS_DEF.word_count),
-            }
+            plan = senseread_read_plan()
+            self.driver.memory_read = {'memoryBank': plan['memory_bank'], 'wordOffset': plan['word_offset'],
+                                       'wordCount': plan['word_count']}
         else:
             self.driver.memory_read = None
-        logger.info('Reader mode set to %s (memory read %s)', mode.value, self.driver.memory_read)
 
-    def start_inventory_async(self, notification_callback: Callable[[SenseidTag], None],
-                              error_callback: Optional[Callable[['SenseidReaderError'], None]] = None):
-        self.notification_callback = notification_callback
-        self.error_callback = error_callback
-        self.driver.tag_callback = self._driver_tag
-        try:
-            self.driver.start()
-            return True
-        except (OSError, ThingMagicLlrpError) as e:
-            logger.error('ThingMagic start failed: %s', e)
-            return False
+    def _start(self):
+        self.driver.start()
 
-    def stop_inventory_async(self):
-        try:
-            self.driver.stop()
-            return True
-        except (OSError, ThingMagicLlrpError) as e:
-            logger.error('ThingMagic stop failed: %s', e)
-            return False
+    def _stop(self):
+        self.driver.stop()
 
-    def _driver_error(self, message: str):
-        if self.error_callback:
-            self.error_callback(SenseidReaderError('CONNECTION_LOST', message))
+    def _on_driver_error(self, message: str):
+        self._report_error(SenseidReaderError(SenseidReaderError.CONNECTION_LOST, message))
 
-    def _driver_tag(self, report: ThingMagicTagReport):
-        if self.notification_callback is None:
-            return
-        epc = report.epc
-        try:
-            epc_bytes = bytes.fromhex(epc)
-        except ValueError:
-            return
-        farsens_pen = bytes(SENSEID_FARSENS_DEF.pen_header)
-        if epc_bytes[:len(farsens_pen)] == farsens_pen:
-            tag = SenseidFarsensTag(epc=epc, user_mem_hex=report.user_mem)
-        elif is_senseid_senseread_epc(epc_bytes):
-            tag = SenseidSenseReadTag(epc=epc, user_mem_hex=report.user_mem)
-        else:
-            tag = SenseidRainTag(epc=epc)
-        self.notification_callback(tag)
+    def _on_report(self, report: ThingMagicTagReport):
+        self._deliver_rain(report.epc, report.user_mem)

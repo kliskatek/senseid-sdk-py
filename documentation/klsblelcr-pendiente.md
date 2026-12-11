@@ -56,14 +56,25 @@ En el paso 1 del rework, todos los lectores pasan a una clase base común. Ella 
 - avisar de los errores;
 - comprobar la potencia y las antenas.
 
-Cuando esté hecha, esta nota dirá los nombres exactos de los métodos. La idea es que el KL-SBLE-LCR implemente solo
-lo suyo:
-- conectar y desconectar, lanzando una excepción si falla, en lugar de devolver True;
-- arrancar y parar la recepción de beacons;
-- leer los detalles reales del lector;
-- poner la potencia;
-- desde el callback del driver, pasar cada beacon crudo a la clase base, sin parsearlo ni llamar a la app;
-- cuando se pierda el puerto serie, avisar a la clase base del error.
+La clase base está en `src/senseid/readers/base.py` (commit `67d131a` y siguientes). El KL-SBLE-LCR solo tiene que
+implementar lo suyo, con estos métodos:
+
+| Método | Qué hace |
+|---|---|
+| `technology = SenseidTechnologies.BLE` y `supported_modes = (SenseidReaderMode.SENSEID,)` | Atributos de clase |
+| `__init__` | Llamar a `super().__init__()` y crear el driver |
+| `_connect(connection_string)` | Abrir el puerto. Si falla o el lector no contesta, lanzar una excepción, no devolver True |
+| `_disconnect()` | Cerrar el puerto y terminar los hilos del driver |
+| `_read_details()` | Devolver `SenseidReaderDetails` con los datos reales del lector (modelo, firmware, potencia mínima y máxima). La base rellena `technology` |
+| `_get_tx_power()` y `_set_tx_power(dbm)` | La base ya recorta la potencia a los límites de los detalles |
+| `_get_antenna_config()` y `_set_antenna_config(config)` | Con una antena, `[True]` y no hacer nada |
+| `_start()` y `_stop()` | Arrancar y parar la recepción de beacons. Si falla, lanzar una excepción |
+| `self._deliver(tag)` | Desde el callback del driver, para cada beacon. `parse_ble` debe devolver None ante un beacon raro en lugar de lanzar una excepción (paso 3); mientras tanto, atrapar la excepción en el callback |
+| `self._report_error(SenseidReaderError(SenseidReaderError.CONNECTION_LOST, '...'))` | Cuando se pierda el puerto serie. La app recibe el error y puede llamar a `resume_from_error()`, que reconecta con `_disconnect` + `_connect` y vuelve a arrancar |
+
+Los demás métodos públicos (`connect`, `start_inventory_async`, `set_tx_power`...) no se redefinen: vienen de la base.
+Para ver cómo queda un driver serie con un hilo que vigila el puerto, el modelo es `src/senseid/readers/redrcp.py`.
+En `tests/test_drivers.py` hay tests de cada envoltorio sobre un driver falso; conviene añadir uno igual para este.
 
 Las funciones de certificación (canal fijo, CW, señal de prueba, temperatura) se quedan como métodos propios del
 KL-SBLE-LCR.

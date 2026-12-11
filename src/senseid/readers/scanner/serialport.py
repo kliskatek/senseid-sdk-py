@@ -1,96 +1,108 @@
+"""Serial (USB) readers: by USB vendor/product id and, where needed, the USB serial number.
+
+pyserial lists the ports on every system. On Windows it drops USB serial numbers that are not alphanumeric
+(`KL-SBLE-LCR-...` has hyphens), so the serial number of those ports is read from the registry
+(`HKLM\\SYSTEM\\CurrentControlSet\\Enum\\USB\\VID_xxxx&PID_xxxx\\<serial>\\Device Parameters\\PortName`). That
+replaces usb-monitor and its WMI queries.
+"""
+import importlib
 import logging
-import platform
-import time
-from threading import Thread
-from typing import Callable
+import sys
+from dataclasses import dataclass
+from typing import Dict, Iterable, Optional
 
-import serial
-import serial.tools.list_ports
-from usbmonitor import USBMonitor
-
-from .. import SenseidReaderConnectionInfo, SupportedSenseidReader
+from ..model import SenseidReaderConnectionInfo, SupportedSenseidReader
+from .source import DiscoverySource
 
 logger = logging.getLogger(__name__)
 
 
-class SerialPortScanner:
+@dataclass(frozen=True)
+class SerialRule:
+    """A USB serial reader: its USB ids and, if the ids are generic, the start of its USB serial number."""
+    driver: SupportedSenseidReader
+    vid: int
+    pid: int
+    serial_prefix: Optional[str] = None     # compared without case
 
-    def __init__(self, notification_callback: Callable[[SenseidReaderConnectionInfo], None],
-                 removal_callback: Callable[[SenseidReaderConnectionInfo], None] = None):
-        self.notification_callback = notification_callback
-        self.removal_callback = removal_callback
-        self._scan_thread = None
-        self.comports = {}  # port -> SenseidReaderConnectionInfo
-        self._is_on = False
+    def matches(self, vid: Optional[int], pid: Optional[int], serial_number: Optional[str]) -> bool:
+        if vid != self.vid or pid != self.pid:
+            return False
+        if self.serial_prefix is None:
+            return True
+        return bool(serial_number) and serial_number.upper().startswith(self.serial_prefix.upper())
 
-    def start(self, reset: bool = False):
-        if reset:
-            self.comports = {}
-        self._is_on = True
-        self._scan_thread = Thread(target=self._scan_job, daemon=True)
-        self._scan_thread.start()
 
-    def stop(self):
-        self._is_on = False
-        self._scan_thread.join()
+SERIAL_RULES = (
+    SerialRule(SupportedSenseidReader.NURAPY, 0x04E6, 0x0112),                    # Nordic ID NUR (Stix, Sampo)
+    SerialRule(SupportedSenseidReader.KLSBLELCR, 0x10C4, 0xEA60, 'KL-SBLE-LCR'),  # CP210x with our serial number
+)
+# REDRCP: not detected; its USB serial bridge is not known yet. Add its rule here (or pass serial_rules to the
+# scanner) when it is.
 
-    def _scan_job(self):
 
-        cp_monitor = USBMonitor(filter_devices=([{'ID_VENDOR_ID': '10C4', 'ID_MODEL_ID': 'EA60'}]))
+def windows_usb_serial_number(port: str, vid: int, pid: int) -> Optional[str]:
+    """The USB serial number of a COM port, from the registry (Windows only)."""
+    import winreg
+    path = rf'SYSTEM\CurrentControlSet\Enum\USB\VID_{vid:04X}&PID_{pid:04X}'
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as device:
+            index = 0
+            while True:
+                try:
+                    instance = winreg.EnumKey(device, index)
+                except OSError:
+                    return None
+                index += 1
+                try:
+                    with winreg.OpenKey(device, instance + r'\Device Parameters') as params:
+                        port_name = winreg.QueryValueEx(params, 'PortName')[0]
+                except OSError:
+                    continue
+                if str(port_name).upper() == port.upper():
+                    return instance
+    except OSError:
+        return None
 
-        while self._is_on:
-            # Update COM ports
-            com_port_list = serial.tools.list_ports.comports()
-            current_ports = set()
 
-            # Specific VIP-PID devices
-            for com_port in com_port_list:
-                # NUR
-                if 'VID:PID=04E6:0112' in str(com_port.hwid):
-                    current_ports.add(com_port.name)
-                    if com_port.name not in self.comports:
-                        logger.info('New NUR reader found: ' + com_port.name)
-                        conn_info = SenseidReaderConnectionInfo(driver=SupportedSenseidReader.NURAPY,
-                                                                connection_string=com_port.name)
-                        self.comports[com_port.name] = conn_info
-                        self.notification_callback(conn_info)
+class SerialPortScanner(DiscoverySource):
+    NAME = 'serial'
+    INSTALL_HINT = 'pip install pyserial'
 
-            # CP based COM, with device name in Serial String
-            if platform.system() == 'Windows':
-                cp_device_dict = cp_monitor.get_available_devices()
-                for cp_device in cp_device_dict:
-                    info = cp_device_dict[cp_device]
-                    # SBLE-LCR
-                    if info['ID_SERIAL'].startswith('KL-SBLE-LCR'):
-                        port = info['ID_MODEL'].split('(')[-1].strip(')')
-                        current_ports.add(port)
-                        if port not in self.comports:
-                            logger.info('New KL-SBLE-LCR found: ' + port
-                                        + ' (SN:' + info['ID_SERIAL']
-                                        + ')')
-                            conn_info = SenseidReaderConnectionInfo(driver=SupportedSenseidReader.KLSBLELCR,
-                                                                    connection_string=port)
-                            self.comports[port] = conn_info
-                            self.notification_callback(conn_info)
-            else:
-                for com_port in com_port_list:
-                    if 'KL-SBLE-LCR' in str(com_port.serial_number):
-                        current_ports.add(com_port.device)
-                        if com_port.device not in self.comports:
-                            logger.info('New SBLE-LCR found: ' + com_port.product
-                                        + ' (SN:' + com_port.serial_number
-                                        + ')')
-                            conn_info = SenseidReaderConnectionInfo(driver=SupportedSenseidReader.KLSBLELCR,
-                                                                    connection_string=com_port.device)
-                            self.comports[com_port.device] = conn_info
-                            self.notification_callback(conn_info)
+    def __init__(self, notification_callback=None, removal_callback=None, autostart: bool = False,
+                 rules: Iterable[SerialRule] = SERIAL_RULES):
+        self.rules = tuple(rules)
+        self._serial_cache: Dict[str, Optional[str]] = {}     # Windows: port -> USB serial number
+        super().__init__(notification_callback, removal_callback, autostart)
 
-            # Detect removed readers
-            removed_ports = set(self.comports.keys()) - current_ports
-            for port in removed_ports:
-                logger.info('Reader disconnected: ' + port)
-                conn_info = self.comports.pop(port)
-                if self.removal_callback is not None:
-                    self.removal_callback(conn_info)
+    def _open(self):
+        importlib.import_module('serial.tools.list_ports')      # ImportError: the source is off
 
-            time.sleep(1)
+    def _serial_number(self, port) -> Optional[str]:
+        if port.serial_number or sys.platform != 'win32' or port.vid is None or port.pid is None:
+            return port.serial_number
+        if port.device not in self._serial_cache:
+            self._serial_cache[port.device] = windows_usb_serial_number(port.device, port.vid, port.pid)
+        return self._serial_cache[port.device]
+
+    def _scan(self) -> Dict[str, SenseidReaderConnectionInfo]:
+        import serial.tools.list_ports
+        found = {}
+        ports = serial.tools.list_ports.comports()
+        present = {p.device for p in ports}
+        for gone in set(self._serial_cache) - present:
+            del self._serial_cache[gone]
+        for port in ports:
+            if port.vid is None:
+                continue
+            candidates = [r for r in self.rules if r.vid == port.vid and r.pid == port.pid]
+            if not candidates:
+                continue
+            serial_number = self._serial_number(port) if any(r.serial_prefix for r in candidates) else None
+            for rule in candidates:
+                if rule.matches(port.vid, port.pid, serial_number):
+                    # port.device: COM5 on Windows, /dev/ttyACM0 on Linux (port.name would drop the /dev/).
+                    found[port.device] = SenseidReaderConnectionInfo(driver=rule.driver,
+                                                                     connection_string=port.device)
+                    break
+        return found

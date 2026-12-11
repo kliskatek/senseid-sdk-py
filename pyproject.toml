@@ -35,7 +35,6 @@ dependencies = [
   'zeroconf',
   'pyserial',
   'pyscard',
-  'usb-monitor',
   'driver-snfc-py-acr1552'
 ]
 

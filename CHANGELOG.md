@@ -29,6 +29,9 @@ is listed under **Changes that can affect you**.
 - `error_callback` with `CONNECTION_LOST` on the Zebra (with `zebra-llrp` 0.7.1), NUR and RED4S (USB unplugged) and
   R700 (stream dropped); `resume_from_error()` on every driver.
 - SENSEREAD reads 6 words of USER memory on every RAIN driver, which covers SenseRead and Farsens tags.
+- R700 (IoT) in SENSEREAD: the read goes as one-shot tag accesses (`impinj-iot` 0.6.0), not embedded in the
+  inventory. With the embedded read the R700 (firmware 10.3.0) stopped reading each SenseRead tag a few seconds
+  after the start, until the inventory restarted.
 - RED4S: in SENSEREAD mode SenseID tags are reported on every inventory, not only once; it can reconnect after a
   disconnect.
 - M6: Tari 25 us by default (needed for SenseID tags); the socket is closed if connecting fails.

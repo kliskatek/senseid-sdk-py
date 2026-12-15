@@ -491,6 +491,7 @@ class FakeIot(Recorder):
         self.cb = None
         self.connects = 0
         self.dbm, self.ants, self.rf, self.reads, self.filter = 30.0, [True, False, False, False], None, None, None
+        self.access_reads = self.access_selectors = None
         self._stream_running = False
         self.runs = []
 
@@ -525,6 +526,9 @@ class FakeIot(Recorder):
 
     def set_tag_memory_reads(self, reads):
         self.reads = reads
+
+    def set_tag_access_reads(self, reads, tag_selectors=None):
+        self.access_reads, self.access_selectors = reads, tag_selectors
 
     def set_tag_filter(self, f):
         self.filter = f
@@ -567,10 +571,23 @@ def test_iot_connect_takes_the_real_limits(iot):
     assert iot.driver.dbm == 33.0 and iot.driver.ants == [True, False, False, False] and iot.driver.rf == 246
 
 
-def test_iot_senseread_reads_6_words_and_filters(iot):
+def test_iot_senseread_reads_6_words_as_tag_accesses_and_filters(iot):
+    iot.set_mode(SenseidReaderMode.SENSEREAD)
+    # Not embedded: the R700 stops answering the embedded read of each senseRead tag after a few seconds.
+    assert iot.driver.reads is None
+    assert iot.driver.access_reads == [{'memoryBank': 'user', 'wordOffset': 0x100, 'wordCount': 6}]
+    assert iot.driver.access_selectors == [{'action': 'include', 'tagMemoryBank': 'epc', 'bitOffset': 32,
+                                            'mask': '00', 'maskLength': 8}]
+    assert iot.driver.filter['selectFilters'][0]['mask']['maskHex'] == '00'
+    iot.set_mode(SenseidReaderMode.SENSEID)
+    assert iot.driver.reads is None and iot.driver.access_reads is None and iot.driver.filter is None
+
+
+def test_iot_senseread_with_impinj_iot_before_0_6_keeps_the_embedded_read(iot, monkeypatch, caplog):
+    monkeypatch.setattr(iot.driver, 'set_tag_access_reads', None)   # impinj-iot 0.4.0 / 0.5.x
     iot.set_mode(SenseidReaderMode.SENSEREAD)
     assert iot.driver.reads == [{'memoryBank': 'user', 'wordOffset': 0x100, 'wordCount': 6}]
-    assert iot.driver.filter['selectFilters'][0]['mask']['maskHex'] == '00'
+    assert 'Update impinj-iot' in caplog.text
     iot.set_mode(SenseidReaderMode.SENSEID)
     assert iot.driver.reads is None and iot.driver.filter is None
 

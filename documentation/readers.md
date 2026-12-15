@@ -88,6 +88,11 @@ REST API of the IoT Device Interface. The connection string is the IP; `username
 info, if they are not the reader's defaults. The reader must be in IoT mode; in LLRP mode use `IMPINJ_LLRP` (the
 scanner tells them apart). If the tag stream drops, the driver reports `CONNECTION_LOST`.
 
+In SENSEREAD the USER read goes as one-shot tag accesses, one per singulation, which `impinj-iot` (0.6.0 or later)
+keeps queued while the inventory runs. It is not embedded in the inventory because, with the embedded read, the R700
+(firmware 10.3.0) stops reading each SenseRead tag 2-10 s after the start: it still inventories the tag, without the
+data, until the inventory restarts.
+
 ### Impinj Speedway and R700 in LLRP mode (`IMPINJ_LLRP`), Zebra FX9600 / FX7500 (`ZEBRA_LLRP`)
 
 LLRP on sllurp. One LLRP client at a time per reader.

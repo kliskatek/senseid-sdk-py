@@ -44,9 +44,10 @@ def _find_schema_node(obj, key):
 class SenseidImpinjIot(SenseidReader):
     """Impinj R700 through its IoT Device Interface (REST and an NDJSON stream; package `impinj-iot`).
 
-    The reader takes power, antennas, RF mode, the embedded read and the filter only when an inventory starts, so the
-    base class restarts the inventory to apply them while running. impinj-iot hands the tags over from a thread of
-    its own; when the stream drops, that thread ends without telling anyone, so a watcher reports it."""
+    The reader takes power, antennas, RF mode, the read and the filter only when an inventory starts, so the base
+    class restarts the inventory to apply them while running. impinj-iot hands the tags over from a thread of its own;
+    when the stream drops, that thread ends without telling anyone, so a watcher reports it. In SENSEREAD the USER read
+    goes as one-shot tag accesses (impinj-iot >= 0.6.0), not embedded in the inventory."""
 
     supported_modes = (SenseidReaderMode.SENSEID, SenseidReaderMode.SENSEREAD)
     restart_to_apply = True
@@ -181,25 +182,41 @@ class SenseidImpinjIot(SenseidReader):
 
     def _apply_mode(self, mode: SenseidReaderMode):
         if mode == SenseidReaderMode.SENSEREAD:
-            # One embedded read serves the senseRead tags and the Farsens family, so it asks for the widest
-            # word_count of the two yamls (6 words), as the other drivers do; each parser takes only its own bytes.
-            # Reading past a tag's datagram is fine on the R700: an EVAL-SREAD-RHAT (3-word datagram) read with 3, 4
-            # and 6 words gave no failed reads and the same valid datagrams per second (fw 10.3.0, 10-dic-2026).
+            # One read serves the senseRead tags and the Farsens family, so it asks for the widest word_count of the
+            # two yamls (6 words), as the other drivers do; each parser takes only its own bytes. Reading past a
+            # tag's datagram is fine on the R700: an EVAL-SREAD-RHAT (3-word datagram) read with 3, 4 and 6 words
+            # gave no failed reads and the same valid datagrams per second (fw 10.3.0, 10-dic-2026).
             plan = senseread_read_plan()
-            self.driver.set_tag_memory_reads([{'memoryBank': plan['memory_bank'], 'wordOffset': plan['word_offset'],
-                                               'wordCount': plan['word_count']}])
+            read = {'memoryBank': plan['memory_bank'], 'wordOffset': plan['word_offset'],
+                    'wordCount': plan['word_count']}
+            family = f'{SENSEID_SENSEREAD_DEF.pen_header[0]:02X}'
+            # The read goes as one-shot tag accesses, one per singulation, which impinj-iot keeps queued while the
+            # inventory runs, not embedded in the inventory (tagMemoryReads). With the embedded read the R700 (fw
+            # 10.3.0) stops reading each senseRead tag for good 2-10 s after the start: it still inventories the tag
+            # and gives the read with an empty tagDataHex until the inventory restarts. One-shot accesses kept
+            # answering, with 1-2 % lone failures (15-dic-2026).
+            set_access_reads = getattr(self.driver, 'set_tag_access_reads', None)
+            if callable(set_access_reads):
+                self.driver.set_tag_memory_reads(None)
+                set_access_reads([read], tag_selectors=[{'action': 'include', 'tagMemoryBank': 'epc', 'bitOffset': 32,
+                                                         'mask': family, 'maskLength': 8}])
+            else:
+                logger.warning('impinj-iot < 0.6.0: SENSEREAD with the embedded read, which the R700 stops answering '
+                               'on each tag a few seconds after the start. Update impinj-iot.')
+                self.driver.set_tag_memory_reads([read])
             # Only the SenseID family (first EPC byte 0x00), so commercial tags (0xE2...) don't share the carrier.
             # Without it the R700 hops between tags, the senseRead tag loses power between rounds and its Rocky100
             # SPI datagram (USER 0x100) is almost never refreshed when read (data ~0); with the carrier held on the
             # SenseID tags the read hits ~98%. An 8-bit Select on the first EPC byte (offset 32 = after the 16-bit
             # CRC and the 16-bit PC) is enough.
             self.driver.set_tag_filter({'selectFilters': [{
-                'mask': {'memoryBank': 'epc', 'offset': 32,
-                         'maskHex': f'{SENSEID_SENSEREAD_DEF.pen_header[0]:02X}', 'length': 8},
+                'mask': {'memoryBank': 'epc', 'offset': 32, 'maskHex': family, 'length': 8},
                 'matchingAction': 'include',
                 'notMatchingAction': 'exclude',
             }]})
         else:
+            if callable(getattr(self.driver, 'set_tag_access_reads', None)):
+                self.driver.set_tag_access_reads(None)
             self.driver.set_tag_memory_reads(None)
             self.driver.set_tag_filter(None)
 

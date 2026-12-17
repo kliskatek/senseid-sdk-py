@@ -48,8 +48,8 @@ is listed under **Changes that can affect you**.
 - CTN (SenseID, SenseRead and SenseBLE): decoded with the R-T table of the Eaton NRG1104F3950B1F probe (new
   transform `thermistor-table` in the definitions), not with the beta equation (3950 K, 10 k, 25 C), which was
   2.1 C off at -30 C, 0.5 C at 0 C and 0.8 C at 105 C, and exact only at 25 and 50 C. The calculated worst case of
-  the SenseID and SenseRead CTN goes from 1.21 to 1.05 C between 0 and 70 C and from 2.99 to 2.01 C between -30
-  and 105 C; that of the SenseBLE CTN, from 2.24 to 2.07 C and from 4.36 to 3.54 C. At 25 C it does not change.
+  the SenseID and SenseRead CTN goes from 1.21 to 1.04 C between 0 and 70 C and from 2.99 to 1.97 C between -30
+  and 105 C; that of the SenseBLE CTN, from 2.24 to 2.12 C and from 4.36 to 3.47 C. At 25 C it does not change.
 - BLE: recognised by its advertising structures (local name `KL` and manufacturer data), in any order, as the SenseBLE
   app does.
 - BLE: a type can have a layout per beacon version (`data_def_versions` in the definitions). EVAL-SBLE-ACC version 3

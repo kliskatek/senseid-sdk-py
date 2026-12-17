@@ -48,6 +48,9 @@ is listed under **Changes that can affect you**.
 - BLE: recognised by its advertising structures (local name `KL` and manufacturer data), in any order, as the SenseBLE
   app does.
 - `uint8` / `int8`, `valid_range` and `sentinels` in every family; the 1.x classes support `from_dict` / `from_json`.
+- SenseNFC: temperatures below 0 C. The temperature is `int16` in the definitions, and NDEF and BULK values of a
+  signed channel are read as two's complement: BULK samples and the NDEF of firmware before 17-dic-2026 (which wrote
+  -5.00 C as `65036`) gave 650.36 C. The current firmware writes `-0500`.
 
 ### Scanner
 

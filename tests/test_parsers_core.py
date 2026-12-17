@@ -248,6 +248,29 @@ def test_nfc_bulk_sample():
     assert parse_nfc_bulk_sample([1, 2], 0, 0x77) is None
 
 
+@pytest.mark.parametrize('fragment, temperature', [
+    ('-0500,04685', -5.0),     # firmware from 17-dic-2026: '-' and 4 digits
+    ('-4500,04685', -45.0),    # SHTC3 minimum
+    ('65036,04685', -5.0),     # older firmware: the int16 written as unsigned
+    ('02697,04685', 26.97),
+    ('12999,04685', 129.99),   # SHTC3 maximum
+])
+def test_nfc_ndef_negative_temperature(fragment, temperature):
+    tag = parse_nfc(_ndef('demo.kliskatek.com/nfc/rhat.html#' + fragment), 'UID')
+    assert tag.status is TagStatus.OK
+    assert [d.value for d in tag.data] == [pytest.approx(temperature), pytest.approx(46.85)]
+
+
+def test_nfc_bulk_negative_temperature():
+    """The bulk words come as uint16 (`convert_to_uint`); the firmware writes the temperature as int16 LE."""
+    words = convert_to_uint((-500).to_bytes(2, 'little', signed=True) + (4685).to_bytes(2, 'little'), 2, False)
+    assert words == [65036, 4685]
+    tag = parse_nfc_bulk_sample(words, 0, 0x01, uid='UID')
+    assert [d.value for d in tag.data] == [pytest.approx(-5.0), pytest.approx(46.85)]
+    # humidity stays unsigned
+    assert parse_nfc_bulk_sample([2345, 65000], 0, 0x01).data[1].value == pytest.approx(650.0)
+
+
 def test_convert_to_uint():
     assert convert_to_uint(b'\x01\x00\x02\x00\x03', 2, False) == [1, 2]
     assert convert_to_uint(b'\x01\x00\x02\x00', 2, True) == [256, 512]

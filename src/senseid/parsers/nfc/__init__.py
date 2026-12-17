@@ -12,7 +12,7 @@ from enum import Enum
 from typing import List, Optional, Tuple
 
 from ..decode import Hex, InvalidInputError, convert, to_bytes
-from ..definitions import definition
+from ..definitions import SenseidValueType, definition
 from ..model import SenseidTag, SenseidTechnologies
 from ..status import TagStatus
 
@@ -60,12 +60,27 @@ def _unknown_tag(uid: Optional[str] = None) -> SenseidTag:
     return _tag(uid, 'NFC Tag', 'Unknown NFC tag', TagStatus.NOT_SENSEID)
 
 
+_SIGNED_TYPES = (SenseidValueType.INT8, SenseidValueType.INT16, SenseidValueType.INT16BE)
+
+
+def _as_channel_type(d, raw):
+    """A raw value as its channel type: a word of a signed type is two's complement.
+
+    BULK words arrive as unsigned (`convert_to_uint`), and SenseNFC firmware before 17-dic-2026 wrote the NDEF value
+    unsigned too (-5.00 C as "65036"); the current firmware writes "-0500", which is already negative."""
+    if d.type in _SIGNED_TYPES and isinstance(raw, int):
+        bits = 8 * d.type.size
+        if 1 << (bits - 1) <= raw < 1 << bits:
+            return raw - (1 << bits)
+    return raw
+
+
 def _values(type_def, raw_values) -> Tuple[Optional[list], TagStatus]:
     if not raw_values:
         return None, TagStatus.NO_DATA
     if len(raw_values) < len(type_def.data_def):
         return None, TagStatus.BAD_PAYLOAD
-    return convert(zip(type_def.data_def, raw_values))
+    return convert((d, _as_channel_type(d, raw)) for d, raw in zip(type_def.data_def, raw_values))
 
 
 def _uri(ndef: bytes) -> Optional[str]:

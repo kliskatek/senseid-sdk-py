@@ -69,7 +69,7 @@ def ble_fields(beacon: bytes) -> dict:
     if fw_version < d.min_fw_version:
         return _fields(mac, type_def.name, 'Unsupported SenseID fw version', TagStatus.UNSUPPORTED_VERSION,
                        fw_version=fw_version, sn=0, type_def=type_def)
-    data, status = decode(type_def.data_def, md[2:])
+    data, status = decode(type_def.data_def_for(fw_version), md[2:])
     # The beacon carries no serial number: sn is 0, as in 1.x.
     return _fields(mac, type_def.name, type_def.description, status, fw_version=fw_version, sn=0, data=data,
                    type_def=type_def)

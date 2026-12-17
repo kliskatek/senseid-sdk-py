@@ -107,6 +107,12 @@ class SenseidTypeDef:
     fw_versions: Tuple[int, ...] = ()    # informative: the parsers do not check it
     datasheet_url: Optional[str] = None
     store_url: Optional[str] = None
+    # Layouts that replace data_def for a given version byte (BLE): {fw_version: data_def}.
+    data_def_versions: Dict[int, Tuple[SenseidDataDef, ...]] = field(default_factory=dict)
+
+    def data_def_for(self, fw_version: Optional[int]) -> Tuple[SenseidDataDef, ...]:
+        """The layout of this firmware version: its own if data_def_versions has it, data_def otherwise."""
+        return self.data_def_versions.get(fw_version, self.data_def)
 
 
 @dataclass(frozen=True)
@@ -136,7 +142,7 @@ class SenseidDefinition:
 
 _DATA_KEYS = {'magnitude', 'magnitude_short', 'unit_long', 'unit_short', 'type', 'transform', 'coefficients',
               'valid_range', 'sentinels'}
-_TYPE_KEYS = {'name', 'description', 'data_def', 'fw_versions', 'datasheet_url', 'store_url'}
+_TYPE_KEYS = {'name', 'description', 'data_def', 'data_def_versions', 'fw_versions', 'datasheet_url', 'store_url'}
 _TOP_KEYS = {'version', 'date', 'types', 'pen_header', 'epc_family_marker', 'memory_bank', 'word_offset',
              'word_count', 'skip_when', 'preamble', 'data_index', 'local_name', 'min_fw_version', 'default_type'}
 
@@ -225,12 +231,23 @@ def _type_def(t, where: str, warnings: List[str]) -> SenseidTypeDef:
     fw_versions = t.get('fw_versions') or []
     if not isinstance(fw_versions, list):
         raise _Invalid(f'{where}: fw_versions must be a list')
+    versions = t.get('data_def_versions') or {}
+    if not isinstance(versions, dict):
+        raise _Invalid(f'{where}: data_def_versions must be a mapping fw_version: data_def')
+    data_def_versions = {}
+    for version, layout in versions.items():
+        v = _int(version, f'{where}: data_def_versions')
+        if not isinstance(layout, list):
+            raise _Invalid(f'{where}: data_def_versions[{v}] must be a list of channels')
+        data_def_versions[v] = tuple(_data_def(d, f'{where} data_def_versions[{v}][{i}]', warnings)
+                                     for i, d in enumerate(layout))
     return SenseidTypeDef(
         name=_str(t, 'name', where), description=_str(t, 'description', where),
         data_def=tuple(_data_def(d, f'{where} data_def[{i}]', warnings) for i, d in enumerate(data_def)),
         fw_versions=tuple(_int(v, f'{where}: fw_versions') for v in fw_versions),
         datasheet_url=_str(t, 'datasheet_url', where, required=False),
-        store_url=_str(t, 'store_url', where, required=False))
+        store_url=_str(t, 'store_url', where, required=False),
+        data_def_versions=data_def_versions)
 
 
 def _byte(value, what: str) -> int:

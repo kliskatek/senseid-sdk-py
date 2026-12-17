@@ -406,3 +406,14 @@ def test_lazy_exports():
     with pytest.raises(AttributeError):
         p.does_not_exist  # noqa: B018
     assert SenseidTag.__module__ == 'senseid.parsers.model'
+
+
+def test_ble_layout_by_version():
+    """EVAL-SBLE-ACC: v2 is the raw register at +-2 g, v3 is mg (data_def_versions)."""
+    from senseid.parsers.ble import SenseidBleTag
+    mac = 'F44C9252C6FD'
+    v2 = SenseidBleTag(mac + '03094B4C0BFFFFFF0202' + '000000000040')
+    v3 = SenseidBleTag(mac + '03094B4C0BFFFFFF0203' + '00000000E803')
+    assert [round(d.value, 6) for d in v2.data] == [0, 0, 1.0]
+    assert [round(d.value, 6) for d in v3.data] == [0, 0, 1.0]
+    assert v2.fw_version == 2 and v3.fw_version == 3

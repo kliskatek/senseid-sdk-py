@@ -39,21 +39,21 @@
     "X",
     "gravity",
     "g",
-    1.234
+    0.075317383
    ],
    [
     "Y",
     "Y",
     "gravity",
     "g",
-    1.234
+    0.075317383
    ],
    [
     "Z",
     "Z",
     "gravity",
     "g",
-    1.234
+    0.075317383
    ]
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
@@ -72,6 +72,138 @@
     "X",
     "gravity",
     "g",
+    -0.061035156
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    -0.061035156
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    -0.061035156
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw2-3": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    1.999938965
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    1.999938965
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    1.999938965
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 2,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw3-0": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    0.0
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    0.0
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 3,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw3-1": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Y",
+    "Y",
+    "gravity",
+    "g",
+    1.234
+   ],
+   [
+    "Z",
+    "Z",
+    "gravity",
+    "g",
+    1.234
+   ]
+  ],
+  "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
+  "description": "3-Axis Accelerometer",
+  "fw_version": 3,
+  "id": "F4:4C:92:52:C6:FD",
+  "name": "EVAL-SBLE-ACC",
+  "sn": 0,
+  "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
+  "technology": "BLE"
+ },
+ "ble-EVAL-SBLE-ACC-fw3-2": {
+  "data": [
+   [
+    "X",
+    "X",
+    "gravity",
+    "g",
     -1.0
    ],
    [
@@ -91,14 +223,14 @@
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
   "description": "3-Axis Accelerometer",
-  "fw_version": 2,
+  "fw_version": 3,
   "id": "F4:4C:92:52:C6:FD",
   "name": "EVAL-SBLE-ACC",
   "sn": 0,
   "store_url": "https://www.kliskatek.com/producto/eval-sble-acc-dkw/",
   "technology": "BLE"
  },
- "ble-EVAL-SBLE-ACC-fw2-3": {
+ "ble-EVAL-SBLE-ACC-fw3-3": {
   "data": [
    [
     "X",
@@ -124,7 +256,7 @@
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
   "description": "3-Axis Accelerometer",
-  "fw_version": 2,
+  "fw_version": 3,
   "id": "F4:4C:92:52:C6:FD",
   "name": "EVAL-SBLE-ACC",
   "sn": 0,

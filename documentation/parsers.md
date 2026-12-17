@@ -82,7 +82,7 @@ Each type has `name`, `description`, `fw_versions`, `datasheet_url`, `store_url`
 |---|---|
 | `magnitude`, `magnitude_short`, `unit_long`, `unit_short` | Names and units |
 | `type` | `uint8`, `int8`, `uint16`, `int16` (little-endian), `uint16be`, `int16be`, `float`, `padding` |
-| `transform`, `coefficients` | `none`; `linear` (`c0 + c1 * raw`); `thermistor-beta` (`[beta, R0, T0]`, raw = 12-bit ADC code of a 10 k half bridge, or ohms if `float`); `ldr` |
+| `transform`, `coefficients` | `none`; `linear` (`c0 + c1 * raw`); `thermistor-beta` (`[beta, R0, T0]`); `thermistor-table` (`[T first, step, R0, R1, ... Rn]`: the probe's R-T table, ohms strictly decreasing; between two points, the beta equation through them); `ldr`. In the two thermistor transforms raw is the 12-bit ADC code of a 10 k half bridge, or ohms if `float` |
 | `valid_range: [min, max]` | Optional: a value outside gives `out_of_range` |
 | `sentinels: {raw: status}` | Optional: raw codes that mean a state, e.g. `4095: no_probe` |
 
@@ -92,3 +92,7 @@ A type with a mistake is left out (the rest still load) and the reason is logged
 `senseid_ble.yaml` is also compiled into the SenseBLE Android app: in that file only add keys, never rename or remove
 the ones the app reads, and use only the types and transforms it knows (`BLE_APP_TYPES`, `BLE_APP_TRANSFORMS` in
 `definitions.py`).
+
+The CTN (`0x06`, SenseID, SenseRead and SenseBLE) is decoded with the R-T table of its probe, the Eaton
+NRG1104F3950B1F (`thermistor-table`, from -40 to 105 C). Up to 1.x it was the beta equation with 3950 K, 10 k
+and 25 C, which is still the formula of the datasheets and is up to 2.1 C away from the table at -30 C.

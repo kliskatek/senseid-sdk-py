@@ -13,8 +13,9 @@ from vectors import BLE, golden_cases, parse, _ble_beacon, _ndef
 from senseid.parsers import (InvalidInputError, SenseidTag, TagStatus, parse_ble, parse_nfc, parse_rain,
                              senseread_read_plan)
 from senseid.parsers.ble import SenseidBleTag, advertising_structures
-from senseid.parsers.decode import convert_one, decode
-from senseid.parsers.definitions import BLE_APP_TRANSFORMS, BLE_APP_TYPES, definition, load_definition
+from senseid.parsers.decode import convert_one, decode, thermistor_beta_celsius, thermistor_table_celsius
+from senseid.parsers.definitions import (BLE_APP_TRANSFORMS, BLE_APP_TYPES, SenseidTransformType, definition,
+                                         load_definition)
 from senseid.parsers.farsens import SenseidFarsensTag
 from senseid.parsers.nfc import convert_to_uint, parse_nfc_bulk_sample, parse_nfc_ndef
 from senseid.parsers.rain import SenseidRainTag
@@ -90,7 +91,79 @@ def test_ctn_negative_raw_is_a_short():
 
 def test_ctn_good_reading():
     tag = parse_ble(_ble_ctn(2048))
-    assert tag.status is TagStatus.OK and tag.data[0].value == pytest.approx(24.989009116)
+    assert tag.status is TagStatus.OK and tag.data[0].value == pytest.approx(24.988867, abs=1e-6)   # 10004.9 ohms, between 24 and 25 C
+
+
+# ── CTN: the R-T table of the Eaton NRG1104F3950B1F probe (SDK 2.0; 1.x used the beta equation) ──
+
+def _ctn_table(family):
+    d = definition(family).types[0x06].data_def[0]
+    assert d.transform is SenseidTransformType.THERMISTOR_TABLE
+    return d
+
+
+def _code(r_ohms):
+    """The ADC code of the 10 k half bridge for a probe resistance (not rounded)."""
+    return 4095 * r_ohms / (r_ohms + 10e3)
+
+
+def test_ctn_uses_the_probe_table_in_the_three_families():
+    tables = {family: _ctn_table(family).coefficients for family in ('rain', 'senseread', 'ble')}
+    assert tables['rain'] == tables['senseread'] == tables['ble']
+    c = tables['ble']
+    assert c[:2] == (-40, 1) and len(c) == 2 + 146          # -40 to 105 C, every degree
+    assert (c[2], c[2 + 40], c[2 + 65], c[-1]) == (325000, 32730, 10000, 592.9)   # -40, 0, 25 and 105 C
+
+
+def test_ctn_table_gives_back_every_point():
+    c = _ctn_table('ble').coefficients
+    for i, r in enumerate(c[2:]):
+        assert thermistor_table_celsius(r, c) == pytest.approx(-40 + i, abs=1e-9)
+
+
+def test_ctn_table_between_points_is_the_beta_of_the_segment():
+    c = _ctn_table('ble').coefficients
+    r24, r25 = c[2 + 64], c[2 + 65]
+    beta = math.log(r24 / r25) / (1 / 297.15 - 1 / 298.15)
+    r = math.sqrt(r24 * r25)
+    assert thermistor_table_celsius(r, c) == pytest.approx(thermistor_beta_celsius(r, beta, r25, 25), abs=1e-9)
+
+
+def test_ctn_table_removes_the_beta_error_at_the_ends():
+    # The beta equation (1.x) is 2.1 C away from the probe's table at -30 C and 0.8 C at 105 C.
+    c = _ctn_table('rain').coefficients
+    for t, r in ((-30, 174040), (105, 592.9)):
+        raw = round(_code(r))
+        table = parse_rain(_rain_ctn(raw)).data[0].value
+        beta = thermistor_beta_celsius(raw * 10e3 / (4095 - raw), 3950, 10e3, 25)
+        assert table == pytest.approx(t, abs=0.1)
+        assert abs(beta - t) > 0.7
+    assert thermistor_table_celsius(174040, c) - thermistor_beta_celsius(174040, 3950, 10e3, 25) == \
+        pytest.approx(-2.11, abs=0.01)
+
+
+def test_ctn_every_code_decodes_and_the_temperature_falls_as_the_code_rises():
+    values = [parse_ble(_ble_ctn(raw)).data[0].value for raw in range(1, 4095)]
+    assert all(math.isfinite(v) for v in values)
+    assert all(a > b for a, b in zip(values, values[1:]))
+    assert values[round(_code(592.9)) - 1] == pytest.approx(105, abs=0.2)
+    assert values[round(_code(325000)) - 1] == pytest.approx(-40, abs=0.2)
+
+
+def test_ctn_table_beyond_the_ends_carries_on_the_end_segment():
+    c = _ctn_table('ble').coefficients
+    hot = math.log(c[-2] / c[-1]) / (1 / 377.15 - 1 / 378.15)       # beta of the 104-105 C segment
+    assert thermistor_table_celsius(400, c) == pytest.approx(thermistor_beta_celsius(400, hot, c[-1], 105))
+    cold = math.log(c[2] / c[3]) / (1 / 233.15 - 1 / 234.15)        # beta of the -40 to -39 C segment
+    assert thermistor_table_celsius(400e3, c) == pytest.approx(thermistor_beta_celsius(400e3, cold, c[2], -40))
+
+
+def test_thermistor_table_with_ohms():
+    channel = _definition('type: float\ntransform: thermistor-table\ncoefficients: [0, 10, 30000, 20000, 10000]'
+                          ).types[1].data_def[0]
+    assert convert_one(channel, 20000.0) == (pytest.approx(10.0), TagStatus.OK)
+    assert convert_one(channel, 0.0) == (None, TagStatus.INVALID)
+    assert convert_one(channel, 1e-30) == (None, TagStatus.INVALID)    # so far out that 1/T would be negative
 
 
 # ── BLE: recognised by its AD structures, like the app ──
@@ -332,7 +405,12 @@ def test_loader_reports_unknown_keys():
 @pytest.mark.parametrize('channel', ['type: uint12\ntransform: none', 'type: uint8\ntransform: cubic',
                                      'type: uint8\ntransform: linear\ncoefficients: [1]',
                                      'type: uint8\nvalid_range: [5, 1]', 'type: uint8\nsentinels: {1: broken}',
-                                     'transform: none'])
+                                     'transform: none',
+                                     'type: uint16\ntransform: thermistor-table\ncoefficients: [0, 1, 100]',
+                                     'type: uint16\ntransform: thermistor-table\ncoefficients: [0, 0, 200, 100]',
+                                     'type: uint16\ntransform: thermistor-table\ncoefficients: [0, 1, 100, 100]',
+                                     'type: uint16\ntransform: thermistor-table\ncoefficients: [0, 1, 100, 200]',
+                                     'type: uint16\ntransform: thermistor-table\ncoefficients: [0, 1, 100, -1]'])
 def test_loader_leaves_out_a_bad_type(channel):
     text = _definition(channel)
     assert text.types == {} and len(text.warnings) == 1

@@ -47,7 +47,7 @@ def _payloads(data_def):
     """A few payloads for a type: the n-th payload uses the n-th raw value of every channel."""
     columns = []
     for d in data_def:
-        raws = _RAW_THERMISTOR if d['transform'] == 'thermistor-beta' else _RAW[d['type']]
+        raws = _RAW_THERMISTOR if d['transform'].startswith('thermistor-') else _RAW[d['type']]
         columns.append((d['type'], raws))
     n = max(len(r) for _, r in columns)
     out = []

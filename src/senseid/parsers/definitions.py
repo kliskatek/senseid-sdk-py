@@ -67,16 +67,17 @@ class SenseidTransformType(Enum):
     NONE = 'none'
     LINEAR = 'linear'                    # c0 + c1 * raw
     THERMISTOR_BETA = 'thermistor-beta'  # [beta, R0, T0 in C]; raw = ADC12 code of a 10 k half bridge, or ohms (float)
+    THERMISTOR_TABLE = 'thermistor-table'  # [T first in C, step in C, R0..Rn in ohms, decreasing]; raw as above
     LDR = 'ldr'                          # uint16: exponent (4 high bits) and fraction (12 low bits): c0 * 2^exp * frac
 
 
-# Coefficients each transform takes (min, max); `none` ignores them.
+# Coefficients each transform takes (min, max; None: no max); `none` ignores them.
 _COEFFICIENTS = {SenseidTransformType.LINEAR: (2, 2), SenseidTransformType.THERMISTOR_BETA: (3, 3),
-                 SenseidTransformType.LDR: (0, 1)}
+                 SenseidTransformType.THERMISTOR_TABLE: (4, None), SenseidTransformType.LDR: (0, 1)}
 
 # What the SenseBLE Android app can decode (BeaconParser.kt): senseid_ble.yaml must not use anything else.
 BLE_APP_TYPES = frozenset({'uint8', 'int8', 'uint16', 'int16', 'uint16be', 'int16be', 'float', 'padding'})
-BLE_APP_TRANSFORMS = frozenset({'none', 'linear', 'thermistor-beta'})
+BLE_APP_TRANSFORMS = frozenset({'none', 'linear', 'thermistor-beta', 'thermistor-table'})
 
 
 class SenseidMemoryBank(Enum):
@@ -200,8 +201,15 @@ def _data_def(d, where: str, warnings: List[str]) -> SenseidDataDef:
     coefficients = tuple(_number(c, f'{where}: coefficient') for c in coefficients)
     if transform in _COEFFICIENTS:
         low, high = _COEFFICIENTS[transform]
-        if not low <= len(coefficients) <= high:
-            raise _Invalid(f'{where}: {transform.value} takes {low}-{high} coefficients, not {len(coefficients)}')
+        if len(coefficients) < low or (high is not None and len(coefficients) > high):
+            span = f'{low}-{high}' if high is not None else f'at least {low}'
+            raise _Invalid(f'{where}: {transform.value} takes {span} coefficients, not {len(coefficients)}')
+    if transform is SenseidTransformType.THERMISTOR_TABLE:
+        step, resistances = coefficients[1], coefficients[2:]
+        if not step > 0:
+            raise _Invalid(f'{where}: thermistor-table: the step must be positive, not {step}')
+        if not all(r > 0 for r in resistances) or any(a <= b for a, b in zip(resistances, resistances[1:])):
+            raise _Invalid(f'{where}: thermistor-table: the resistances must be positive and strictly decreasing')
     valid_range = d.get('valid_range')
     if valid_range is not None:
         if not isinstance(valid_range, list) or len(valid_range) != 2:

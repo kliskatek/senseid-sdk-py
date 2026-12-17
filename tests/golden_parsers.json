@@ -39,21 +39,21 @@
     "X",
     "gravity",
     "g",
-    0.075317383
+    1.234
    ],
    [
     "Y",
     "Y",
     "gravity",
     "g",
-    0.075317383
+    1.234
    ],
    [
     "Z",
     "Z",
     "gravity",
     "g",
-    0.075317383
+    1.234
    ]
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
@@ -72,21 +72,21 @@
     "X",
     "gravity",
     "g",
-    -0.061035156
+    -1.0
    ],
    [
     "Y",
     "Y",
     "gravity",
     "g",
-    -0.061035156
+    -1.0
    ],
    [
     "Z",
     "Z",
     "gravity",
     "g",
-    -0.061035156
+    -1.0
    ]
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",
@@ -105,21 +105,21 @@
     "X",
     "gravity",
     "g",
-    1.999938965
+    32.767
    ],
    [
     "Y",
     "Y",
     "gravity",
     "g",
-    1.999938965
+    32.767
    ],
    [
     "Z",
     "Z",
     "gravity",
     "g",
-    1.999938965
+    32.767
    ]
   ],
   "datasheet_url": "https://www.kliskatek.com/wp-content/uploads/2025/02/DS-EVAL-BLE-ACC-1V1.pdf",

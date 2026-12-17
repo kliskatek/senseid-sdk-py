@@ -47,6 +47,9 @@ is listed under **Changes that can affect you**.
 - CTN: probe not connected or shorted gives `no_probe` / `probe_short`, not a temperature.
 - BLE: recognised by its advertising structures (local name `KL` and manufacturer data), in any order, as the SenseBLE
   app does.
+- BLE: a type can have a layout per beacon version (`data_def_versions` in the definitions). EVAL-SBLE-ACC version 3
+  carries X, Y and Z in mg (rev 3 firmware at ±16 g, IN100 burned since 17-dic-2026); version 2, the boards burned
+  before, stays the raw register at ±2 g.
 - `uint8` / `int8`, `valid_range` and `sentinels` in every family; the 1.x classes support `from_dict` / `from_json`.
 - SenseNFC: temperatures below 0 C. The temperature is `int16` in the definitions, and NDEF and BULK values of a
   signed channel are read as two's complement: BULK samples and the NDEF of firmware before 17-dic-2026 (which wrote
